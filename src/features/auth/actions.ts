@@ -6,11 +6,11 @@ import { getPublicSiteUrl } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(254));
-const otpRequestSchema = z.object({ email: emailSchema });
+const loginSchema = z.object({ email: emailSchema, password: z.string().min(1).max(128) });
 const signupSchema = z.object({
   email: emailSchema,
   displayName: z.string().trim().min(1).max(80),
-  inviteToken: z.string().trim().toLowerCase().regex(/^[a-f0-9]{64}$/),
+  password: z.string().min(12).max(128),
 });
 const otpVerifySchema = z.object({ email: emailSchema, token: z.string().trim().regex(/^\d{6,8}$/) });
 
@@ -52,8 +52,8 @@ async function validateAuthenticatedUser(supabase: Awaited<ReturnType<typeof cre
   return true;
 }
 
-export async function requestSignInOtpAction(_previousState: { error?: string; sent?: boolean; email?: string } | null, formData: FormData) {
-  const parsed = otpRequestSchema.safeParse({ email: value(formData, "email") });
+export async function signInAction(_previousState: { error?: string } | null, formData: FormData) {
+  const parsed = loginSchema.safeParse({ email: value(formData, "email"), password: value(formData, "password") });
   if (!parsed.success) return { error: "invalid-input" };
 
   let supabase;
@@ -64,24 +64,10 @@ export async function requestSignInOtpAction(_previousState: { error?: string; s
   }
 
   try {
-    const { error } = await supabase.auth.signInWithOtp({ email: parsed.data.email, options: { shouldCreateUser: false } });
-    if (error) return { error: "otp-request" };
+    const { error } = await supabase.auth.signInWithPassword(parsed.data);
+    if (error) return { error: error.code === "email_not_confirmed" ? "email-unverified" : "credentials" };
   } catch {
     return { error: "service" };
-  }
-  return { sent: true, email: parsed.data.email };
-}
-
-export async function verifySignInOtpAction(formData: FormData): Promise<never> {
-  const parsed = otpVerifySchema.safeParse({ email: value(formData, "email"), token: value(formData, "token") });
-  if (!parsed.success) redirect("/connexion?error=invalid-input");
-  let supabase;
-  try { supabase = await createSupabaseServerClient(); } catch { redirect("/connexion?error=configuration"); }
-  try {
-    const { error } = await supabase.auth.verifyOtp({ email: parsed.data.email, token: parsed.data.token, type: "email" });
-    if (error) redirect("/connexion?error=otp-invalid");
-  } catch {
-    redirect("/connexion?error=otp-invalid");
   }
   if (!(await validateAuthenticatedUser(supabase))) redirect("/connexion?error=unauthorized");
   redirect("/dashboard");
@@ -91,7 +77,7 @@ export async function signUpAction(_previousState: { error?: string; sent?: bool
   const parsed = signupSchema.safeParse({
     email: value(formData, "email"),
     displayName: value(formData, "display_name"),
-    inviteToken: value(formData, "invite_token"),
+    password: value(formData, "password"),
   });
   if (!parsed.success) return { error: "invalid-input" };
 
@@ -103,21 +89,34 @@ export async function signUpAction(_previousState: { error?: string; sent?: bool
   }
 
   try {
-    const { error } = await supabase.auth.signInWithOtp({
+    const { error } = await supabase.auth.signUp({
       email: parsed.data.email,
+      password: parsed.data.password,
       options: {
-        shouldCreateUser: true,
         data: {
           display_name: parsed.data.displayName,
-          registration_token: parsed.data.inviteToken,
         },
       },
     });
-    if (error) return { error: "invite" };
+    if (error) return { error: "signup" };
   } catch {
     return { error: "service" };
   }
   return { sent: true, email: parsed.data.email, displayName: parsed.data.displayName };
+}
+
+export async function resendSignUpOtpAction(_previousState: { error?: string; sent?: boolean } | null, formData: FormData) {
+  const parsed = emailSchema.safeParse(value(formData, "email"));
+  if (!parsed.success) return { error: "invalid-input" };
+  let supabase;
+  try { supabase = await createSupabaseServerClient(); } catch { return { error: "configuration" }; }
+  try {
+    const { error } = await supabase.auth.resend({ type: "signup", email: parsed.data });
+    if (error) return { error: "otp-request" };
+  } catch {
+    return { error: "service" };
+  }
+  return { sent: true };
 }
 
 export async function verifySignUpOtpAction(formData: FormData): Promise<never> {

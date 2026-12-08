@@ -26,6 +26,6 @@ Définir fréquence/rétention compatibles avec l’offre utilisée. Documenter 
 
 Aucun fournisseur, projet cloud, domaine ou quota n’est configuré. Aucun déploiement n’a été fait. Vercel serverless ne doit pas être utilisé comme stockage durable ou worker d’archives longue durée.
 
-Pour le développement local, `supabase/config.toml` active le fournisseur email et la confirmation locale. La base rejette tout compte sans invitation valide. En production, activer les confirmations email et configurer les URLs de redirection sur le domaine HTTPS exact; ne pas copier les URLs locales.
+Pour le développement local, `supabase/config.toml` active le fournisseur email et la confirmation locale. Appliquer la migration `202612080002_open_email_signup.sql` pour autoriser l’inscription sans invitation. En production, activer les confirmations email et configurer les URLs de redirection sur le domaine HTTPS exact; ne pas copier les URLs locales. Le modèle « Confirm signup » doit inclure `{{ .Token }}` pour présenter le code OTP.
 
-Avant d’inviter une promotion, régler dans Supabase Auth la longueur minimale de mot de passe à 12 caractères et configurer un SMTP personnalisé. Le service email intégré aux projets hébergés est limité pour les essais et n’est pas adapté à l’envoi de 80 invitations ou liens de récupération.
+Avant l’ouverture, régler dans Supabase Auth la longueur minimale de mot de passe à 12 caractères et configurer un SMTP personnalisé pour une distribution fiable des codes et liens de récupération.

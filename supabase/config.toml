@@ -34,3 +34,31 @@ max_frequency = "1m"
 
 [db.seed]
 enabled = false
+
+[remotes.production]
+project_id = "sbnvpoqqcgocnmnbljsc"
+
+[remotes.production.auth]
+additional_redirect_urls = ["https://irt3-amogus7.vercel.app/", "https://irt3-amogus7.vercel.app/**", "https://irt3-*-amogus7.vercel.app", "https://irt3-*-amogus7.vercel.app/**"]
+site_url = "https://irt3-amogus7.vercel.app/"
+
+[remotes.production.auth.email]
+otp_length = 8
+
+[remotes.production.auth.email.template.confirmation]
+subject = "Confirmez votre adresse email ClassHub"
+content_path = "./supabase/templates/confirmation.html"
+
+[remotes.production.auth.sms]
+enable_confirmations = true
+
+[remotes.production.db.pooler]
+default_pool_size = 15
+max_client_conn = 200
+
+[remotes.production.storage.vector]
+enabled = false
+
+[remotes.production.auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true

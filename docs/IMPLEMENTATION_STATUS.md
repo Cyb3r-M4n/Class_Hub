@@ -4,7 +4,7 @@ Dernière mise à jour : 7 décembre 2026.
 
 ## Parcours disponibles
 
-- Authentification par invitation, connexion, réinitialisation et déconnexion.
+- Authentification par email/mot de passe, confirmation OTP email, réinitialisation et déconnexion.
 - Annonces : publication selon le rôle, édition et suppression par l’auteur ou un administrateur.
 - Préoccupations : soumission et liste limitée aux dossiers visibles selon les règles RLS.
 - Projets : soumission, liste des projets approuvés ou propres, modération administrateur/modérateur.

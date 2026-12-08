@@ -22,7 +22,7 @@ tests/                   tests applicatifs
 
 ## Flux d’accès aux données
 
-Le navigateur ne détient que l’URL et la clé publishable Supabase. Les Server Components, Server Actions et Route Handlers utilisent un client serveur lié aux cookies selon `@supabase/ssr`; `src/proxy.ts` rafraîchit les sessions Next.js 16. Les pages vérifient les JWT avec `auth.getClaims()`, puis chargent le rôle depuis PostgreSQL. Les mutations vérifient schéma et permission. PostgreSQL RLS demeure la barrière de données. La clé service-role est réservée au script d’invitation administrateur, isolé de l’application web.
+Le navigateur ne détient que l’URL et la clé publishable Supabase. Les Server Components, Server Actions et Route Handlers utilisent un client serveur lié aux cookies selon `@supabase/ssr`; `src/proxy.ts` rafraîchit les sessions Next.js 16. Les pages vérifient les JWT avec `auth.getClaims()`, puis chargent le rôle depuis PostgreSQL. Les mutations vérifient schéma et permission. PostgreSQL RLS demeure la barrière de données. La clé service-role est réservée aux opérations d’administration, isolée de l’application web.
 
 ## Fichiers
 

@@ -1,27 +1,15 @@
 begin;
 
-select plan(12);
-
-insert into public.registration_invites (email, token_hash, expires_at)
-values
-  ('student-one@example.test', encode(extensions.digest(repeat('1', 64), 'sha256'), 'hex'), now() + interval '1 day'),
-  ('student-two@example.test', encode(extensions.digest(repeat('2', 64), 'sha256'), 'hex'), now() + interval '1 day'),
-  ('admin@example.test', encode(extensions.digest(repeat('3', 64), 'sha256'), 'hex'), now() + interval '1 day');
-
-select throws_ok(
-  $$ insert into auth.users (id, aud, role, email, raw_user_meta_data) values ('20000000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'uninvited@example.test', '{"display_name":"Uninvited"}') $$,
-  'P0001', 'A valid ClassHub invitation is required.',
-  'database rejects signup without an invitation'
-);
+select plan(10);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at
 )
 values
-  ('20000000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'student-one@example.test', '', now(), '{"provider":"email","providers":["email"]}', jsonb_build_object('registration_token', repeat('1', 64), 'display_name', 'Student One', 'role', 'ADMIN'), now(), now()),
-  ('20000000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'student-two@example.test', '', now(), '{"provider":"email","providers":["email"]}', jsonb_build_object('registration_token', repeat('2', 64), 'display_name', 'Student Two'), now(), now()),
-  ('20000000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'admin@example.test', '', now(), '{"provider":"email","providers":["email"]}', jsonb_build_object('registration_token', repeat('3', 64), 'display_name', 'Admin User'), now(), now());
+  ('20000000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'student-one@example.test', '', now(), '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', 'Student One', 'role', 'ADMIN'), now(), now()),
+  ('20000000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'student-two@example.test', '', now(), '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', 'Student Two'), now(), now()),
+  ('20000000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'admin@example.test', '', now(), '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', 'Admin User'), now(), now());
 
 update public.user_roles set role = 'ADMIN'
 where user_id = '20000000-0000-4000-8000-000000000003';
@@ -32,13 +20,8 @@ select is(
   'signup metadata cannot assign an admin role'
 );
 select ok(
-  not ((select raw_user_meta_data from auth.users where id = '20000000-0000-4000-8000-000000000001') ? 'registration_token'),
-  'registration token is removed from stored auth metadata'
-);
-select is(
-  (select consumed_at is not null from public.registration_invites where email = 'student-one@example.test'),
-  true,
-  'invite is consumed when the auth user is created'
+  not ((select raw_user_meta_data from auth.users where id = '20000000-0000-4000-8000-000000000001') ? 'role'),
+  'client supplied role metadata is removed'
 );
 
 set local role authenticated;

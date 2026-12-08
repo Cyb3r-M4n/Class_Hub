@@ -23,4 +23,4 @@ Pagination serveur pour les listes; validation Zod côté serveur; formulaires a
 
 ## Inscription et rôles
 
-Inscription sur invitation ou après validation administrative. L’utilisateur ne choisit pas de rôle. Les attributions privilégiées utilisent une procédure serveur restreinte et auditée. Les pouvoirs du délégué sur les préoccupations sont limités aux dossiers explicitement assignés ou relevant d’une portée autorisée.
+Inscription ouverte par email et mot de passe, avec confirmation de l’adresse par code OTP email. L’utilisateur ne choisit pas de rôle et commence étudiant. Les attributions privilégiées utilisent une procédure serveur restreinte et auditée. Les pouvoirs du délégué sur les préoccupations sont limités aux dossiers explicitement assignés ou relevant d’une portée autorisée.

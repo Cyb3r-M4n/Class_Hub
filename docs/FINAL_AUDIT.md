@@ -13,8 +13,8 @@
 Le dépôt contient une base de code Next.js 16 (App Router) avec TypeScript strict, Tailwind CSS 4, Supabase (Auth, PostgreSQL, Storage), Zod et des composants shadcn/ui partiellement installés.
 
 **Ce qui existe réellement :**
-- Authentification complète (connexion, inscription sur invitation, mot de passe oublié, réinitialisation, déconnexion) avec Server Actions.
-- Migrations SQL versionnées (2 fichiers) couvrant auth, profils, rôles, invitations, audit_logs et toutes les tables métier.
+- Authentification complète (inscription email/mot de passe avec confirmation OTP, connexion email/mot de passe, mot de passe oublié, réinitialisation, déconnexion) avec Server Actions.
+- Migrations SQL versionnées couvrant auth, profils, rôles, inscription ouverte, audit_logs et les tables métier.
 - Politiques RLS sur toutes les tables exposées.
 - Pages publiques : accueil, connexion, inscription, mot de passe oublié, réinitialisation, confidentialité.
 - Pages authentifiées : dashboard, cours/bibliothèque, annonces, préoccupations, projets, événements, forum, administration.
@@ -38,7 +38,7 @@ Le dépôt contient une base de code Next.js 16 (App Router) avec TypeScript str
 | Fonctionnalité | Statut | Preuve |
 |----------------|--------|--------|
 | Connexion | Opérationnelle | `src/features/auth/actions.ts` `signInAction`, page `/connexion` |
-| Inscription sur invitation | Opérationnelle | `signUpAction`, trigger DB `enforce_registration_invite`, page `/inscription` |
+| Inscription email/password avec confirmation | Opérationnelle | `signUpAction`, trigger DB `create_profile_for_auth_user`, page `/inscription` |
 | Déconnexion | Opérationnelle | `signOutAction` |
 | Mot de passe oublié | Opérationnelle | `requestPasswordResetAction` |
 | Réinitialisation mot de passe | Opérationnelle | `updatePasswordAction` |
@@ -168,7 +168,6 @@ Chaque page protège individuellement avec `requireClassHubUser()` ou `requireRo
 | Clé `service_role` exposée | Si un développeur ajoute `NEXT_PUBLIC_` devant la clé service_role, elle serait dans le bundle client | CRITIQUE |
 | Pas de sauvegarde configurée | Aucune procédure de sauvegarde/restauration n'est implémentée dans le code | ÉLEVÉE |
 | RLS mal testé | Les politiques RLS existent mais n'ont pas été testées avec plusieurs comptes réels | ÉLEVÉE |
-| Trigger `enforce_registration_invite` | Dépend de `raw_user_meta_data` qui peut être manipulé si l'appel vient directement de l'API Auth sans passer par le formulaire | MOYENNE (atténué par le trigger DB) |
 
 ---
 
@@ -228,7 +227,7 @@ Chaque page protège individuellement avec `requireClassHubUser()` ou `requireRo
 
 - Aucun scanner antivirus n'est intégré dans l'environnement gratuit. Les fichiers ZIP doivent rester en quarantaine jusqu'à ce qu'un worker d'inspection soit disponible.
 - Les offres gratuites (GitHub, Vercel, Supabase) ont des quotas limités. Une surveillance active est nécessaire.
-- La clé `service_role` est nécessaire pour le script d'invitation mais ne doit jamais être dans le frontend.
+- La clé `service_role` est nécessaire pour les opérations d’administration mais ne doit jamais être dans le frontend.
 - Les politiques de bucket Supabase Storage doivent être configurées manuellement dans l'interface Supabase (elles ne sont pas dans le code).
 
 ---

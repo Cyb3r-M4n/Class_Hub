@@ -23,4 +23,4 @@ Menaces prioritaires : IDOR et fuite de préoccupations, élévation de rôle, a
 
 ## Limites résiduelles
 
-La validation ZIP actuelle s’exécute dans la requête serveur et ne garantit pas l’absence de malware; aucun antivirus n’est intégré. La CSP autorise encore les scripts et styles inline nécessaires à l’application. Scanner antivirus, worker isolé, rate limiting distribué, sauvegarde et restauration doivent être configurés avant production. L’envoi d’invitations nécessite la clé `service_role` dans un script local; elle n’est jamais utilisée par le navigateur. Voir `FILE_UPLOAD_POLICY.md` et `IMPLEMENTATION_STATUS.md`.
+La validation ZIP actuelle s’exécute dans la requête serveur et ne garantit pas l’absence de malware; aucun antivirus n’est intégré. La CSP autorise encore les scripts et styles inline nécessaires à l’application. Scanner antivirus, worker isolé, rate limiting distribué, sauvegarde et restauration doivent être configurés avant production. Les opérations d’administration nécessitent la clé `service_role`, uniquement côté serveur; elle n’est jamais utilisée par le navigateur. Voir `FILE_UPLOAD_POLICY.md` et `IMPLEMENTATION_STATUS.md`.

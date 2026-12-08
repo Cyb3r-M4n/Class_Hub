@@ -9,8 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:rls": "supabase test db",
-    "test": "vitest run",
-    "invite:create": "node scripts/create-invite.mjs"
+    "test": "vitest run"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
