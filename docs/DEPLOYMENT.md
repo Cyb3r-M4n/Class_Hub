@@ -13,7 +13,7 @@ Le script `build` utilise le bundler Webpack pris en charge par Next.js. Dans l�
 3. Appliquer les migrations versionnées après sauvegarde et revue.
 4. Créer les buckets privés `documents`, `quarantine` et `images` avant la migration 003; fixer la taille maximale des deux premiers à 10 MiB. La migration 003 installe leurs politiques d’objets.
 5. Configurer les URLs Auth, redirections et domaines; ajouter les variables Supabase dans les environnements Vercel Preview et Production.
-   La page d’administration utilise `SUPABASE_SERVICE_ROLE_KEY` uniquement côté serveur pour supprimer des comptes Auth et leurs fichiers Storage. L’ajouter aux variables d’environnement Vercel et à `.env.local`; ne jamais la préfixer par `NEXT_PUBLIC_` ni l’exposer au navigateur.
+   Les invitations privées et la page d’administration utilisent `SUPABASE_SERVICE_ROLE_KEY` uniquement côté serveur. Ajouter la clé `service_role` du même projet Supabase aux environnements Vercel (Production et Preview si nécessaire) et à `.env.local`; ne jamais la préfixer par `NEXT_PUBLIC_` ni l’exposer au navigateur. Après tout changement de variables sur Vercel, redéployer pour les appliquer aux fonctions serveur.
 6. Les ZIP sont envoyés directement du navigateur à Supabase puis inspectés dans une Server Action et soumis à approbation manuelle. Avant une ouverture publique, déplacer l’inspection vers un worker isolé et intégrer un antivirus.
 7. Exécuter tests et build sur le commit candidat.
 8. Déployer un preview, vérifier les parcours et politiques, puis demander validation avant production.
@@ -26,6 +26,6 @@ Définir fréquence/rétention compatibles avec l’offre utilisée. Documenter 
 
 Aucun fournisseur, projet cloud, domaine ou quota n’est configuré. Aucun déploiement n’a été fait. Vercel serverless ne doit pas être utilisé comme stockage durable ou worker d’archives longue durée.
 
-Pour le développement local, `supabase/config.toml` désactive l’inscription publique. Appliquer les migrations versionnées, notamment `202612080003_private_invite_registration.sql`. En production, configurer les URLs d’authentification sur le domaine HTTPS exact; ne pas copier les URLs locales. La clé `SUPABASE_SERVICE_ROLE_KEY` doit être disponible uniquement côté serveur pour créer des invitations et des comptes.
+Pour le développement local, `supabase/config.toml` désactive l’inscription publique. Appliquer les migrations versionnées, notamment `202612080003_private_invite_registration.sql`. En production, configurer les URLs d’authentification sur le domaine HTTPS exact; ne pas copier les URLs locales. Configurer `NEXT_PUBLIC_SITE_URL` comme URL HTTPS canonique; sur Vercel, le nom de domaine de production Vercel est utilisé en secours si cette variable est absente. La clé `SUPABASE_SERVICE_ROLE_KEY` doit être disponible uniquement côté serveur pour créer des invitations et des comptes.
 
 Avant l’ouverture, régler dans Supabase Auth la longueur minimale de mot de passe à 12 caractères et configurer un SMTP personnalisé pour une distribution fiable des codes et liens de récupération.

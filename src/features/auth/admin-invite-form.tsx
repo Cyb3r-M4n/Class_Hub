@@ -48,7 +48,11 @@ function inviteError(code: string) {
   switch (code) {
     case "forbidden": return "Seul un administrateur peut créer une invitation.";
     case "invalid-input": return "Saisis une adresse email valide.";
-    case "configuration": return "La configuration serveur de ClassHub est incomplète.";
+    case "supabase-url": return "La variable NEXT_PUBLIC_SUPABASE_URL manque ou n’est pas une URL Supabase valide. Vérifie les variables du déploiement puis redéploie l’application.";
+    case "supabase-publishable-key": return "La variable NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY manque. Ajoute la clé publique Supabase aux variables du déploiement puis redéploie.";
+    case "service-role-key": return "La variable serveur SUPABASE_SERVICE_ROLE_KEY manque. Ajoute la clé service_role du même projet Supabase dans les variables serveur de Vercel, sans préfixe NEXT_PUBLIC_, puis redéploie.";
+    case "site-url": return "L’URL publique du site manque. Configure NEXT_PUBLIC_SITE_URL avec l’adresse HTTPS de production, puis redéploie.";
+    case "configuration": return "La configuration du serveur Supabase est incomplète. Vérifie les variables du déploiement et redéploie l’application.";
     case "account-exists": return "Cette adresse possède déjà un compte ClassHub.";
     case "invitation-create": return "Le lien n’a pas pu être créé. Vérifie les migrations Supabase et réessaie.";
     default: return "Le service d’invitation est momentanément indisponible.";

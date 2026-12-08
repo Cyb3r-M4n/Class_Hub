@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { acceptInvitationSchema, buildInvitationUrl, createInvitationSchema } from "@/features/auth/invitations";
 import { getCurrentClassHubUser } from "@/lib/auth/current-user";
-import { getPublicSiteUrl } from "@/lib/supabase/env";
+import { getPublicSiteUrl, getSupabaseAdminConfigIssue } from "@/lib/supabase/env";
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 
 const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(254));
@@ -82,7 +82,7 @@ export async function acceptInvitationAction(_previousState: { error?: string; c
   try {
     admin = createSupabaseAdminClient();
   } catch {
-    return { error: "configuration" };
+    return { error: getSupabaseAdminConfigIssue() ?? "configuration" };
   }
 
   const tokenHash = createHash("sha256").update(parsed.data.token).digest("hex");
@@ -109,10 +109,10 @@ export async function createInvitationAdminAction(_previousState: { error?: stri
   const parsed = createInvitationSchema.safeParse({ email: value(formData, "email") });
   if (!parsed.success) return { error: "invalid-input" };
   const siteUrl = getPublicSiteUrl();
-  if (!siteUrl) return { error: "configuration" };
+  if (!siteUrl) return { error: "site-url" };
 
   let admin;
-  try { admin = createSupabaseAdminClient(); } catch { return { error: "configuration" }; }
+  try { admin = createSupabaseAdminClient(); } catch { return { error: getSupabaseAdminConfigIssue() ?? "configuration" }; }
 
   const token = randomBytes(32).toString("hex");
   const tokenHash = createHash("sha256").update(token).digest("hex");
@@ -131,7 +131,7 @@ export async function createInvitationAdminAction(_previousState: { error?: stri
   try {
     return { link: buildInvitationUrl(siteUrl, token), email: parsed.data.email, expiresAt: expiresAt.toISOString() };
   } catch {
-    return { error: "configuration" };
+    return { error: "site-url" };
   }
 }
 
