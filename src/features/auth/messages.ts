@@ -1,0 +1,26 @@
+export function authErrorMessage(code?: string): string | undefined {
+  switch (code) {
+    case "configuration":
+      return "L’authentification n’est pas configurée. Contactez l’administration de ClassHub.";
+    case "service":
+      return "Le service d’authentification est temporairement indisponible. Réessayez plus tard.";
+    case "invalid-input":
+      return "Vérifiez les champs saisis et réessayez.";
+    case "credentials":
+      return "Connexion impossible. Vérifiez votre adresse et votre mot de passe.";
+    case "unauthorized":
+      return "Votre session a expiré ou votre compte n’est pas actif. Connectez-vous à nouveau.";
+    case "forbidden":
+      return "Votre rôle ne vous autorise pas à consulter cette page.";
+    case "invite":
+      return "Inscription impossible. Vérifiez l’invitation, son adresse email et sa date d’expiration.";
+    case "callback":
+      return "Le lien a expiré ou ne peut plus être utilisé. Recommencez la procédure.";
+    case "update":
+      return "Le mot de passe n’a pas pu être modifié. Demandez un nouveau lien de réinitialisation.";
+    case "signout":
+      return "La déconnexion n’a pas pu être terminée. Réessayez.";
+    default:
+      return undefined;
+  }
+}

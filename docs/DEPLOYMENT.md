@@ -1,0 +1,30 @@
+# Déploiement et exploitation
+
+## Cible
+
+GitHub pour le code, Vercel pour Next.js, Supabase pour Auth/PostgreSQL/Storage. Les offres gratuites ont des quotas et politiques susceptibles d’évoluer; vérifier leurs limites avant chaque mise en service et surveiller stockage, bande passante, base et exécutions.
+
+Le script `build` utilise le bundler Webpack pris en charge par Next.js. Dans l’environnement de développement actuel, le worker Turbopack ne peut pas ouvrir son port local requis. La vérification TypeScript est exécutée séparément avant le build. `useTypeScriptCli: false` contourne également la capture vide de la sortie du processus `tsc` enfant dans ce sandbox; réévaluer cette option dans la CI hébergée.
+
+## Procédure cible
+
+1. Séparer les projets/variables développement et production.
+2. Configurer les secrets dans l’hébergeur, jamais dans Git.
+3. Appliquer les migrations versionnées après sauvegarde et revue.
+4. Créer les buckets privés `documents`, `quarantine` et `images` avant la migration 003; fixer la taille maximale des deux premiers à 10 MiB. La migration 003 installe leurs politiques d’objets.
+5. Configurer les URLs Auth, redirections et domaines; ajouter les variables Supabase dans les environnements Vercel Preview et Production.
+6. Les ZIP sont envoyés directement du navigateur à Supabase puis inspectés dans une Server Action et soumis à approbation manuelle. Avant une ouverture publique, déplacer l’inspection vers un worker isolé et intégrer un antivirus.
+7. Exécuter tests et build sur le commit candidat.
+8. Déployer un preview, vérifier les parcours et politiques, puis demander validation avant production.
+
+## Sauvegarde et restauration
+
+Définir fréquence/rétention compatibles avec l’offre utilisée. Documenter sauvegarde PostgreSQL, métadonnées et objets Storage; une sauvegarde de base seule ne restaure pas les fichiers. Répéter périodiquement une restauration isolée et enregistrer le résultat avant mise en service.
+
+## Limites
+
+Aucun fournisseur, projet cloud, domaine ou quota n’est configuré. Aucun déploiement n’a été fait. Vercel serverless ne doit pas être utilisé comme stockage durable ou worker d’archives longue durée.
+
+Pour le développement local, `supabase/config.toml` active le fournisseur email et la confirmation locale. La base rejette tout compte sans invitation valide. En production, activer les confirmations email et configurer les URLs de redirection sur le domaine HTTPS exact; ne pas copier les URLs locales.
+
+Avant d’inviter une promotion, régler dans Supabase Auth la longueur minimale de mot de passe à 12 caractères et configurer un SMTP personnalisé. Le service email intégré aux projets hébergés est limité pour les essais et n’est pas adapté à l’envoi de 80 invitations ou liens de récupération.
