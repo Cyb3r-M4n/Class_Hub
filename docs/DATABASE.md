@@ -14,7 +14,7 @@ Les tables métier portent une portée de promotion si nécessaire. Les référe
 
 ## RLS et migrations
 
-La migration `202611230001_auth_profiles_roles.sql` crée les profils, rôles, anciennes invitations et journaux. La migration `202612080002_open_email_signup.sql` retire l’obligation d’invitation et nettoie les métadonnées Auth sensibles. L’inscription email/password est ouverte, la confirmation d’email est requise par Supabase Auth, et chaque compte reçoit le rôle `STUDENT` par défaut. RLS est activé sur ces tables. Le profil et le rôle sont lisibles par leur propriétaire; l’administrateur actif peut les consulter. Les rôles ne sont pas modifiables via les droits `authenticated`. Les lignes d’invitation héritées restent accessibles à l’administration pour leur suppression.
+La migration `202611230001_auth_profiles_roles.sql` crée les profils, rôles, invitations et journaux. `202612080002_open_email_signup.sql` avait retiré l’obligation d’invitation; `202612080003_private_invite_registration.sql` la rétablit avec un jeton haché, lié à l’adresse email, limité à sept jours et consommé transactionnellement dans un trigger Auth. L’inscription publique est désactivée dans la configuration Supabase. Les comptes créés reçoivent toujours le rôle `STUDENT`. RLS est activé; les rôles ne sont pas modifiables par `authenticated`.
 
 Les policies métier devront être minimales par opération; l’accès aux préoccupations sera limité à l’étudiant et aux responsables autorisés/assignés. Les fonctions `SECURITY DEFINER` ont un `search_path` fixé et des droits d’exécution restreints. Toute évolution SQL est une migration versionnée avec tests RLS associés. Aucune migration destructive ni reset de production sans accord explicite.
 

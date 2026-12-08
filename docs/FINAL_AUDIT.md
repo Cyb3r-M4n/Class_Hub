@@ -13,8 +13,8 @@
 Le dépôt contient une base de code Next.js 16 (App Router) avec TypeScript strict, Tailwind CSS 4, Supabase (Auth, PostgreSQL, Storage), Zod et des composants shadcn/ui partiellement installés.
 
 **Ce qui existe réellement :**
-- Authentification complète (inscription email/mot de passe avec confirmation OTP, connexion email/mot de passe, mot de passe oublié, réinitialisation, déconnexion) avec Server Actions.
-- Migrations SQL versionnées couvrant auth, profils, rôles, inscription ouverte, audit_logs et les tables métier.
+- Authentification par invitation privée à usage unique, connexion email/mot de passe, mot de passe oublié, réinitialisation et déconnexion.
+- Migrations SQL versionnées couvrant auth, profils, rôles, invitations privées, audit_logs et les tables métier.
 - Politiques RLS sur toutes les tables exposées.
 - Pages publiques : accueil, connexion, inscription, mot de passe oublié, réinitialisation, confidentialité.
 - Pages authentifiées : dashboard, cours/bibliothèque, annonces, préoccupations, projets, événements, forum, administration.
@@ -38,7 +38,7 @@ Le dépôt contient une base de code Next.js 16 (App Router) avec TypeScript str
 | Fonctionnalité | Statut | Preuve |
 |----------------|--------|--------|
 | Connexion | Opérationnelle | `src/features/auth/actions.ts` `signInAction`, page `/connexion` |
-| Inscription email/password avec confirmation | Opérationnelle | `signUpAction`, trigger DB `create_profile_for_auth_user`, page `/inscription` |
+| Inscription privée | Code prêt; migration `202612080003` à appliquer avant déploiement | `acceptInvitationAction`, trigger DB `enforce_registration_invite`, page `/inscription` |
 | Déconnexion | Opérationnelle | `signOutAction` |
 | Mot de passe oublié | Opérationnelle | `requestPasswordResetAction` |
 | Réinitialisation mot de passe | Opérationnelle | `updatePasswordAction` |

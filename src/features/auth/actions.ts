@@ -1,19 +1,15 @@
 "use server";
 
+import { createHash, randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { acceptInvitationSchema, buildInvitationUrl, createInvitationSchema } from "@/features/auth/invitations";
+import { getCurrentClassHubUser } from "@/lib/auth/current-user";
 import { getPublicSiteUrl } from "@/lib/supabase/env";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 
 const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(254));
 const loginSchema = z.object({ email: emailSchema, password: z.string().min(1).max(128) });
-const signupSchema = z.object({
-  email: emailSchema,
-  displayName: z.string().trim().min(1).max(80),
-  password: z.string().min(12).max(128),
-});
-const otpVerifySchema = z.object({ email: emailSchema, token: z.string().trim().regex(/^\d{6,8}$/) });
-
 function value(formData: FormData, name: string): string {
   const item = formData.get(name);
   return typeof item === "string" ? item : "";
@@ -73,65 +69,70 @@ export async function signInAction(_previousState: { error?: string } | null, fo
   redirect("/dashboard");
 }
 
-export async function signUpAction(_previousState: { error?: string; sent?: boolean; email?: string; displayName?: string } | null, formData: FormData): Promise<{ error?: string; sent?: boolean; email?: string; displayName?: string }> {
-  const parsed = signupSchema.safeParse({
+export async function acceptInvitationAction(_previousState: { error?: string; created?: boolean; email?: string } | null, formData: FormData) {
+  const parsed = acceptInvitationSchema.safeParse({
     email: value(formData, "email"),
     displayName: value(formData, "display_name"),
     password: value(formData, "password"),
+    token: value(formData, "invite_token"),
   });
   if (!parsed.success) return { error: "invalid-input" };
 
-  let supabase;
+  let admin;
   try {
-    supabase = await createSupabaseServerClient();
+    admin = createSupabaseAdminClient();
   } catch {
     return { error: "configuration" };
   }
 
+  const tokenHash = createHash("sha256").update(parsed.data.token).digest("hex");
   try {
-    const { error } = await supabase.auth.signUp({
+    const { error } = await admin.auth.admin.createUser({
       email: parsed.data.email,
       password: parsed.data.password,
-      options: {
-        data: {
-          display_name: parsed.data.displayName,
-        },
+      email_confirm: true,
+      user_metadata: {
+        display_name: parsed.data.displayName,
+        registration_token_hash: tokenHash,
       },
     });
-    if (error) return { error: "signup" };
+    if (error) return { error: "invitation-invalid" };
   } catch {
     return { error: "service" };
   }
-  return { sent: true, email: parsed.data.email, displayName: parsed.data.displayName };
+  return { created: true, email: parsed.data.email };
 }
 
-export async function resendSignUpOtpAction(_previousState: { error?: string; sent?: boolean } | null, formData: FormData) {
-  const parsed = emailSchema.safeParse(value(formData, "email"));
+export async function createInvitationAdminAction(_previousState: { error?: string; link?: string; email?: string; expiresAt?: string } | null, formData: FormData) {
+  const actor = await getCurrentClassHubUser();
+  if (!actor || actor.role !== "ADMIN") return { error: "forbidden" };
+  const parsed = createInvitationSchema.safeParse({ email: value(formData, "email") });
   if (!parsed.success) return { error: "invalid-input" };
-  let supabase;
-  try { supabase = await createSupabaseServerClient(); } catch { return { error: "configuration" }; }
+  const siteUrl = getPublicSiteUrl();
+  if (!siteUrl) return { error: "configuration" };
+
+  let admin;
+  try { admin = createSupabaseAdminClient(); } catch { return { error: "configuration" }; }
+
+  const token = randomBytes(32).toString("hex");
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
   try {
-    const { error } = await supabase.auth.resend({ type: "signup", email: parsed.data });
-    if (error) return { error: "otp-request" };
+    const { error } = await admin.rpc("create_registration_invite", {
+      p_email: parsed.data.email,
+      p_token_hash: tokenHash,
+      p_created_by: actor.id,
+      p_expires_at: expiresAt.toISOString(),
+    });
+    if (error) return { error: error.message.includes("account already exists") ? "account-exists" : "invitation-create" };
   } catch {
     return { error: "service" };
   }
-  return { sent: true };
-}
-
-export async function verifySignUpOtpAction(formData: FormData): Promise<never> {
-  const parsed = otpVerifySchema.safeParse({ email: value(formData, "email"), token: value(formData, "token") });
-  if (!parsed.success) redirect("/inscription?error=otp-invalid");
-  let supabase;
-  try { supabase = await createSupabaseServerClient(); } catch { redirect("/inscription?error=configuration"); }
   try {
-    const { error } = await supabase.auth.verifyOtp({ email: parsed.data.email, token: parsed.data.token, type: "email" });
-    if (error) redirect("/inscription?error=otp-invalid");
+    return { link: buildInvitationUrl(siteUrl, token), email: parsed.data.email, expiresAt: expiresAt.toISOString() };
   } catch {
-    redirect("/inscription?error=otp-invalid");
+    return { error: "configuration" };
   }
-  if (!(await validateAuthenticatedUser(supabase))) redirect("/connexion?error=unauthorized");
-  redirect("/dashboard");
 }
 
 export async function requestPasswordResetAction(formData: FormData): Promise<never> {

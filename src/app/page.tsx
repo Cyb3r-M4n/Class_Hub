@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { ArrowDown, ArrowRight, BookOpen, CalendarDays, FileText, LockKeyhole, Megaphone, MessageCircle } from "lucide-react";
+import { getCurrentClassHubUser } from "@/lib/auth/current-user";
+
+export const dynamic = "force-dynamic";
 
 const features = [
   { number: "01", title: "Les cours, faciles à retrouver", text: "Une bibliothèque organisée par matière pour retrouver les supports, TD et examens.", icon: BookOpen },
@@ -7,14 +10,17 @@ const features = [
   { number: "03", title: "L’entraide au quotidien", text: "Pose une question, suis les événements et découvre les projets de ta communauté.", icon: MessageCircle },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const user = await getCurrentClassHubUser().catch(() => null);
+  const entryHref = user ? "/dashboard" : "/connexion";
+
   return (
     <main className="home-page">
       <header className="home-topbar">
         <Link className="home-brand" href="/" aria-label="ClassHub, accueil">
           <span className="home-brand-mark">C<span>H</span></span><span>classhub<span style={{ color: "var(--accent)" }}>.</span></span>
         </Link>
-        <Link className="home-top-link" href="/connexion">Connexion <span aria-hidden="true">↗</span></Link>
+        <Link className="home-top-link" href={entryHref}>{user ? "Mon espace" : "Connexion"} <span aria-hidden="true">↗</span></Link>
       </header>
 
       <section className="home-hero">
@@ -23,7 +29,7 @@ export default function HomePage() {
           <h1 className="home-title">On avance mieux <em>ensemble.</em></h1>
           <p className="home-intro">Cours, annonces, entraide et projets : retrouve l’essentiel de ta vie académique dans un seul espace, pensé pour ta promotion.</p>
           <div className="home-actions">
-            <Link className="home-primary-action" href="/connexion">Entrer dans mon espace <ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link className="home-primary-action" href={entryHref}>Entrer dans mon espace <ArrowRight size={16} aria-hidden="true" /></Link>
             <a className="home-secondary-action" href="#essentiels">Découvrir ClassHub <ArrowDown size={15} aria-hidden="true" /></a>
           </div>
           <p className="home-trust"><span className="home-trust-mark"><LockKeyhole size={13} aria-hidden="true" /></span> Accès réservé aux membres invités de la promotion.</p>

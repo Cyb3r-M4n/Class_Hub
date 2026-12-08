@@ -24,11 +24,11 @@ additional_redirect_urls = [
   "http://127.0.0.1:3000",
   "http://127.0.0.1:3000/auth/callback",
 ]
-enable_signup = true
+enable_signup = false
 enable_anonymous_sign_ins = false
 
 [auth.email]
-enable_signup = true
+enabled = true
 enable_confirmations = true
 max_frequency = "1m"
 
@@ -40,14 +40,11 @@ project_id = "sbnvpoqqcgocnmnbljsc"
 
 [remotes.production.auth]
 additional_redirect_urls = ["https://irt3-amogus7.vercel.app/", "https://irt3-amogus7.vercel.app/**", "https://irt3-*-amogus7.vercel.app", "https://irt3-*-amogus7.vercel.app/**"]
+enable_signup = false
 site_url = "https://irt3-amogus7.vercel.app/"
 
 [remotes.production.auth.email]
 otp_length = 8
-
-[remotes.production.auth.email.template.confirmation]
-subject = "Confirmez votre adresse email ClassHub"
-content_path = "./supabase/templates/confirmation.html"
 
 [remotes.production.auth.sms]
 enable_confirmations = true

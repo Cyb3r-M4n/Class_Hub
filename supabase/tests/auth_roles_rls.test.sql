@@ -1,15 +1,38 @@
 begin;
 
-select plan(10);
+select plan(16);
+
+insert into public.registration_invites (email, token_hash, created_at, expires_at)
+values
+  ('student-one@example.test', repeat('1', 64), now(), now() + interval '7 days'),
+  ('student-two@example.test', repeat('2', 64), now(), now() + interval '7 days'),
+  ('admin@example.test', repeat('3', 64), now(), now() + interval '7 days'),
+  ('expired@example.test', repeat('4', 64), now() - interval '2 days', now() - interval '1 minute');
+
+select throws_ok(
+  $$ insert into auth.users (id, aud, role, email, raw_user_meta_data) values ('20000000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'uninvited@example.test', '{"display_name":"No Invite"}') $$,
+  'P0001', 'A valid ClassHub invitation is required.',
+  'database rejects account creation without an invitation'
+);
+select throws_ok(
+  $$ insert into auth.users (id, aud, role, email, raw_user_meta_data) values ('20000000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'wrong-email@example.test', '{"display_name":"Wrong Email","registration_token_hash":"1111111111111111111111111111111111111111111111111111111111111111"}') $$,
+  'P0001', 'A valid ClassHub invitation is required.',
+  'invitation is bound to its target email'
+);
+select throws_ok(
+  $$ insert into auth.users (id, aud, role, email, raw_user_meta_data) values ('20000000-0000-4000-8000-000000000006', 'authenticated', 'authenticated', 'expired@example.test', '{"display_name":"Expired","registration_token_hash":"4444444444444444444444444444444444444444444444444444444444444444"}') $$,
+  'P0001', 'A valid ClassHub invitation is required.',
+  'expired invitations are rejected'
+);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at
 )
 values
-  ('20000000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'student-one@example.test', '', now(), '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', 'Student One', 'role', 'ADMIN'), now(), now()),
-  ('20000000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'student-two@example.test', '', now(), '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', 'Student Two'), now(), now()),
-  ('20000000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'admin@example.test', '', now(), '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', 'Admin User'), now(), now());
+  ('20000000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'student-one@example.test', '', now(), '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', 'Student One', 'role', 'ADMIN', 'registration_token_hash', repeat('1', 64)), now(), now()),
+  ('20000000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'student-two@example.test', '', now(), '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', 'Student Two', 'registration_token_hash', repeat('2', 64)), now(), now()),
+  ('20000000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'admin@example.test', '', now(), '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', 'Admin User', 'registration_token_hash', repeat('3', 64)), now(), now());
 
 update public.user_roles set role = 'ADMIN'
 where user_id = '20000000-0000-4000-8000-000000000003';
@@ -22,6 +45,20 @@ select is(
 select ok(
   not ((select raw_user_meta_data from auth.users where id = '20000000-0000-4000-8000-000000000001') ? 'role'),
   'client supplied role metadata is removed'
+);
+select ok(
+  not ((select raw_user_meta_data from auth.users where id = '20000000-0000-4000-8000-000000000001') ? 'registration_token_hash'),
+  'invitation hash is removed from auth metadata after use'
+);
+select is(
+  (select consumed_at is not null from public.registration_invites where email = 'student-one@example.test'),
+  true,
+  'invitation is consumed when the auth user is created'
+);
+select throws_ok(
+  $$ insert into auth.users (id, aud, role, email, raw_user_meta_data) values ('20000000-0000-4000-8000-000000000007', 'authenticated', 'authenticated', 'student-one@example.test', '{"display_name":"Second Use","registration_token_hash":"1111111111111111111111111111111111111111111111111111111111111111"}') $$,
+  'P0001', 'A valid ClassHub invitation is required.',
+  'used invitation cannot create a second account'
 );
 
 set local role authenticated;

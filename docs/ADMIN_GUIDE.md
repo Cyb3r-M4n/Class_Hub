@@ -1,14 +1,15 @@
 # Guide administrateur
 
-L’inscription est ouverte. Chaque membre crée son compte avec son nom, son email et un mot de passe, puis confirme son adresse avec le code reçu par email. Le rôle étudiant est attribué automatiquement.
+Les comptes sont créés sur invitation. L’administrateur génère un lien aléatoire lié à une adresse email; le lien expire après sept jours et ne peut être utilisé qu’une fois. Le membre choisit ensuite son nom et son mot de passe. Le rôle étudiant est attribué automatiquement.
 
 ## Premier compte administrateur
 
-1. Appliquer les migrations Auth/RLS, y compris `202612080002_open_email_signup.sql`.
-2. Créer un compte depuis `/inscription`, puis saisir le code envoyé à l’adresse email.
-3. Remplacer l’adresse prévue dans `supabase/bootstrap_admin.sql`, puis exécuter ce fichier dans SQL Editor. Cette procédure attribue ADMIN et journalise l’opération; elle ne doit être utilisée qu’au premier amorçage.
+1. Appliquer les migrations Auth/RLS, dont `202612080003_private_invite_registration.sql`.
+2. L’administrateur ouvre `/admin`, saisit l’email de la personne et génère le lien privé. Il le transmet par un canal privé.
+3. Le destinataire ouvre le lien, saisit la même adresse email, son nom et un mot de passe d’au moins 12 caractères. Il peut ensuite se connecter depuis `/connexion`.
+4. Pour le premier administrateur, remplacer l’adresse prévue dans `supabase/bootstrap_admin.sql`, puis exécuter ce fichier dans SQL Editor. Cette procédure attribue ADMIN et journalise l’opération; elle ne doit être utilisée qu’au premier amorçage.
 
-Dans Supabase Auth, activer l’inscription email/password et la confirmation email, imposer une longueur minimale de 12 caractères et régler le modèle « Confirm signup » pour afficher le code (`{{ .Token }}`). La confirmation email est nécessaire pour que le code OTP soit envoyé et validé.
+L’inscription publique est désactivée dans `supabase/config.toml`; `auth.admin.createUser` est appelé uniquement depuis une Server Action avec la clé service role. Le jeton est aléatoire, stocké haché, lié à l’email et consommé dans un trigger avant la création du profil. Configurer un SMTP personnalisé dans Supabase pour la récupération de mot de passe; la création sur invitation ne dépend pas d’un code OTP.
 
 ## Suppressions depuis l’administration
 

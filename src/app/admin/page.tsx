@@ -3,6 +3,7 @@ import { AdminDeleteButton } from "@/components/admin-delete-button";
 import { requireRole } from "@/lib/auth/current-user";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { WorkspaceHeader } from "@/components/workspace-header";
+import { AdminInviteForm } from "@/features/auth/admin-invite-form";
 
 export const dynamic = "force-dynamic";
 
@@ -154,6 +155,8 @@ export default async function AdminPage({
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Administration</h1>
         </div>
       </header>
+
+      {adminClient && <div className="mx-auto max-w-6xl"><AdminInviteForm /></div>}
 
       <section className="mx-auto mb-8 max-w-6xl">
         <h2 className="mb-4 text-xl font-bold text-[#142b4a]">Gestion rapide</h2>

@@ -9,17 +9,13 @@ export function authErrorMessage(code?: string): string | undefined {
     case "credentials":
       return "Email ou mot de passe incorrect.";
     case "email-unverified":
-      return "Votre adresse email n’est pas encore vérifiée. Terminez la confirmation depuis le code reçu lors de l’inscription.";
-    case "otp-request":
-      return "Le code n’a pas pu être envoyé. Vérifiez l’adresse email et réessayez.";
-    case "otp-invalid":
-      return "Ce code est invalide ou expiré. Demandez un nouveau code et réessayez.";
+      return "Ton compte n’est pas encore activé. Ouvre le lien d’invitation reçu ou demande-en un nouveau à l’administration.";
     case "unauthorized":
       return "Votre session a expiré ou votre compte n’est pas actif. Connectez-vous à nouveau.";
     case "forbidden":
       return "Votre rôle ne vous autorise pas à consulter cette page.";
-    case "signup":
-      return "Création du compte impossible. Vérifiez vos informations ou essayez de vous connecter si vous avez déjà un compte.";
+    case "invitation-invalid":
+      return "Ce lien est invalide, expiré ou déjà utilisé. Demande une nouvelle invitation à l’administration.";
     case "callback":
       return "Le lien a expiré ou ne peut plus être utilisé. Recommencez la procédure.";
     case "update":

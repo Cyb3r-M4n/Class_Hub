@@ -4,7 +4,7 @@
 
 - Tests unitaires des validations, permissions et règles de nommage.
 - Tests d’intégration avec Supabase local ou projet dédié non-production : plusieurs utilisateurs/rôles, policies SELECT/INSERT/UPDATE/DELETE.
-- Test SQL pgTAP `supabase/tests/auth_roles_rls.test.sql` pour inscription ouverte, rôle étudiant forcé, nettoyage des métadonnées de rôle, isolement des profils et refus d’attribution de rôle.
+- Tests Vitest `src/features/auth/invitations.test.ts` pour les données d’invitation et le stockage du jeton dans le fragment URL. Test SQL pgTAP `supabase/tests/auth_roles_rls.test.sql` pour l’invitation email liée, l’usage unique, le rôle étudiant forcé, l’isolement des profils et le refus d’attribution de rôle.
 - Tests de parcours navigateur pour connexion, bibliothèque, préoccupations, forum, projets et administration à mesure de leur livraison.
 - Tests d’upload sur archives valides, trop volumineuses, mal nommées, corrompues, chiffrées, traversées, imbriquées et dépassements de décompression.
 
