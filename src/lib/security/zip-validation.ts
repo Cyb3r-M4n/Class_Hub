@@ -84,11 +84,17 @@ export function generateZipFileName(
   chapitre: string,
   description: string
 ): string {
-  const normalize = (s: string) =>
-    s
+  const normalize = (value: string) => {
+    const normalized = value
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
       .toUpperCase()
-      .replace(/[^A-Z0-9]/g, '')
+      .replace(/-/g, '')
+      .replace(/[^A-Z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
       .slice(0, 20);
+    return normalized.replace(/_+$/g, '');
+  };
 
   return `${normalize(type)}_${normalize(matiere)}_${normalize(niveau)}_${normalize(chapitre)}_${normalize(description)}.zip`;
 }

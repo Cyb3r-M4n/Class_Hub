@@ -7,11 +7,9 @@ import {
 } from "@/lib/security/zip-validation";
 
 describe("Sécurité des archives ZIP", () => {
-  it("refuse un fichier PDF renommé en .zip", () => {
+  it("refuse un nom qui ne respecte pas la convention ZIP", () => {
     const result = validateZipFileName("document.pdf.zip");
-    // Le nom est techniquement valide (5 parties séparées par _)
-    // Mais le contenu réel devrait être vérifié côté serveur
-    expect(result.valid).toBe(true); // Le nom est conforme, le contenu est vérifié séparément
+    expect(result.valid).toBe(false);
   });
 
   it("refuse une archive corrompue (à vérifier côté serveur)", () => {

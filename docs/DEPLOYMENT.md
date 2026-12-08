@@ -13,6 +13,7 @@ Le script `build` utilise le bundler Webpack pris en charge par Next.js. Dans l�
 3. Appliquer les migrations versionnées après sauvegarde et revue.
 4. Créer les buckets privés `documents`, `quarantine` et `images` avant la migration 003; fixer la taille maximale des deux premiers à 10 MiB. La migration 003 installe leurs politiques d’objets.
 5. Configurer les URLs Auth, redirections et domaines; ajouter les variables Supabase dans les environnements Vercel Preview et Production.
+   La page d’administration utilise `SUPABASE_SERVICE_ROLE_KEY` uniquement côté serveur pour supprimer des comptes Auth et leurs fichiers Storage. L’ajouter aux variables d’environnement Vercel et à `.env.local`; ne jamais la préfixer par `NEXT_PUBLIC_` ni l’exposer au navigateur.
 6. Les ZIP sont envoyés directement du navigateur à Supabase puis inspectés dans une Server Action et soumis à approbation manuelle. Avant une ouverture publique, déplacer l’inspection vers un worker isolé et intégrer un antivirus.
 7. Exécuter tests et build sur le commit candidat.
 8. Déployer un preview, vérifier les parcours et politiques, puis demander validation avant production.

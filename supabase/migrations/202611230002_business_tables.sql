@@ -488,11 +488,15 @@ create policy concern_updates_insert_authorized
   on public.concern_updates for insert to authenticated
   with check (
     auteur_id = (select auth.uid())
-    and (
-      etudiant_id = (select auth.uid())
-      or delegate_id = (select auth.uid())
-      or (select public.has_role('ADMIN'))
-      or (select public.has_role('MODERATOR'))
+    and exists (
+      select 1 from public.concerns c
+      where c.id = concern_updates.concern_id
+        and (
+          c.etudiant_id = (select auth.uid())
+          or c.delegate_id = (select auth.uid())
+          or (select public.has_role('ADMIN'))
+          or (select public.has_role('MODERATOR'))
+        )
     )
   );
 
@@ -728,7 +732,7 @@ create policy reports_update_admin_or_mod
 -- -------------------------------------------------
 -- Fonctions utilitaires et triggers
 -- -------------------------------------------------
-create function public.set_updated_at()
+create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''

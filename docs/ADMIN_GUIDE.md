@@ -23,6 +23,12 @@ L’interface d’administration complète n’est pas encore implémentée. La 
 
 Activer le fournisseur email/password et la confirmation email dans Supabase Auth, puis imposer une longueur minimale de mot de passe de 12 caractères dans ses paramètres. Le trigger de base rejette toute création de compte sans invitation valide, même si l’endpoint Auth est appelé directement.
 
+## Suppressions depuis l’administration
+
+La page `/admin` permet de supprimer des comptes, promotions, matières, documents, annonces, préoccupations, projets, événements, catégories, discussions et réponses du forum, signalements et invitations. Chaque suppression demande confirmation; les opérations sont consignées dans `audit_logs`, qui n’est pas supprimable depuis l’interface.
+
+La suppression d’un compte retire aussi ses données liées et ses fichiers Storage. L’administrateur connecté et le dernier administrateur actif sont protégés. La fonctionnalité requiert `SUPABASE_SERVICE_ROLE_KEY` dans l’environnement serveur local et dans Vercel; ne jamais exposer cette clé au client.
+
 - Créer le premier administrateur via une procédure d’amorçage serveur documentée, non exposée dans l’inscription publique; retirer ensuite toute clé temporaire.
 - Attribuer le minimum de rôles requis et consigner l’acteur, la cible, l’action et l’horodatage.
 - Examiner les signalements et préoccupations seulement dans le périmètre autorisé; ne pas exporter de données privées sans nécessité.
