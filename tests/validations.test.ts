@@ -1,8 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
   documentNameSchema,
-  zipFileSchema,
-  documentUploadSchema,
   announcementSchema,
   concernSchema,
   projectSchema,

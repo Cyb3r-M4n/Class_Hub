@@ -6,56 +6,32 @@ import { getPublicSiteUrl } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(254));
-const loginSchema = z.object({
-  email: emailSchema,
-  password: z.string().min(1).max(128),
-});
+const otpRequestSchema = z.object({ email: emailSchema });
 const signupSchema = z.object({
   email: emailSchema,
-  password: z.string().min(12).max(128),
   displayName: z.string().trim().min(1).max(80),
   inviteToken: z.string().trim().toLowerCase().regex(/^[a-f0-9]{64}$/),
 });
+const otpVerifySchema = z.object({ email: emailSchema, token: z.string().trim().regex(/^\d{6,8}$/) });
 
 function value(formData: FormData, name: string): string {
   const item = formData.get(name);
   return typeof item === "string" ? item : "";
 }
 
-export async function signInAction(formData: FormData): Promise<never> {
-  const parsed = loginSchema.safeParse({
-    email: value(formData, "email"),
-    password: value(formData, "password"),
-  });
-  if (!parsed.success) redirect("/connexion?error=invalid-input");
-
-  let supabase;
-  try {
-    supabase = await createSupabaseServerClient();
-  } catch {
-    redirect("/connexion?error=configuration");
-  }
-
-  let signInError: Error | null = null;
-  try {
-    ({ error: signInError } = await supabase.auth.signInWithPassword(parsed.data));
-  } catch {
-    redirect("/connexion?error=service");
-  }
-  if (signInError) redirect("/connexion?error=credentials");
-
+async function validateAuthenticatedUser(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>) {
   let claims: Awaited<ReturnType<typeof supabase.auth.getClaims>>["data"];
   try {
     const result = await supabase.auth.getClaims();
     claims = result.error ? null : result.data;
   } catch {
     await supabase.auth.signOut({ scope: "local" });
-    redirect("/connexion?error=service");
+    return false;
   }
   const userId = claims?.claims?.sub;
   if (typeof userId !== "string") {
     await supabase.auth.signOut({ scope: "local" });
-    redirect("/connexion?error=unauthorized");
+    return false;
   }
 
   let profileResult;
@@ -67,33 +43,18 @@ export async function signInAction(formData: FormData): Promise<never> {
     ]);
   } catch {
     await supabase.auth.signOut({ scope: "local" });
-    redirect("/connexion?error=service");
+    return false;
   }
-  const { data: profile, error: profileError } = profileResult;
-  const { data: role, error: roleError } = roleResult;
-  if (profileError || roleError) {
+  if (profileResult.error || roleResult.error || !profileResult.data || profileResult.data.status !== "ACTIVE" || !roleResult.data) {
     await supabase.auth.signOut({ scope: "local" });
-    redirect("/connexion?error=configuration");
+    return false;
   }
-  if (!profile || profile.status !== "ACTIVE" || !role) {
-    await supabase.auth.signOut({ scope: "local" });
-    redirect("/connexion?error=unauthorized");
-  }
-
-  redirect("/dashboard");
+  return true;
 }
 
-export async function signUpAction(_previousState: { error?: string; sent?: boolean } | null, formData: FormData) {
-  const parsed = signupSchema.safeParse({
-    email: value(formData, "email"),
-    password: value(formData, "password"),
-    displayName: value(formData, "display_name"),
-    inviteToken: value(formData, "invite_token"),
-  });
+export async function requestSignInOtpAction(_previousState: { error?: string; sent?: boolean; email?: string } | null, formData: FormData) {
+  const parsed = otpRequestSchema.safeParse({ email: value(formData, "email") });
   if (!parsed.success) return { error: "invalid-input" };
-
-  const siteUrl = getPublicSiteUrl();
-  if (!siteUrl) return { error: "configuration" };
 
   let supabase;
   try {
@@ -102,27 +63,76 @@ export async function signUpAction(_previousState: { error?: string; sent?: bool
     return { error: "configuration" };
   }
 
-  let signupResult;
   try {
-    signupResult = await supabase.auth.signUp({
+    const { error } = await supabase.auth.signInWithOtp({ email: parsed.data.email, options: { shouldCreateUser: false } });
+    if (error) return { error: "otp-request" };
+  } catch {
+    return { error: "service" };
+  }
+  return { sent: true, email: parsed.data.email };
+}
+
+export async function verifySignInOtpAction(formData: FormData): Promise<never> {
+  const parsed = otpVerifySchema.safeParse({ email: value(formData, "email"), token: value(formData, "token") });
+  if (!parsed.success) redirect("/connexion?error=invalid-input");
+  let supabase;
+  try { supabase = await createSupabaseServerClient(); } catch { redirect("/connexion?error=configuration"); }
+  try {
+    const { error } = await supabase.auth.verifyOtp({ email: parsed.data.email, token: parsed.data.token, type: "email" });
+    if (error) redirect("/connexion?error=otp-invalid");
+  } catch {
+    redirect("/connexion?error=otp-invalid");
+  }
+  if (!(await validateAuthenticatedUser(supabase))) redirect("/connexion?error=unauthorized");
+  redirect("/dashboard");
+}
+
+export async function signUpAction(_previousState: { error?: string; sent?: boolean; email?: string; displayName?: string } | null, formData: FormData): Promise<{ error?: string; sent?: boolean; email?: string; displayName?: string }> {
+  const parsed = signupSchema.safeParse({
+    email: value(formData, "email"),
+    displayName: value(formData, "display_name"),
+    inviteToken: value(formData, "invite_token"),
+  });
+  if (!parsed.success) return { error: "invalid-input" };
+
+  let supabase;
+  try {
+    supabase = await createSupabaseServerClient();
+  } catch {
+    return { error: "configuration" };
+  }
+
+  try {
+    const { error } = await supabase.auth.signInWithOtp({
       email: parsed.data.email,
-      password: parsed.data.password,
       options: {
+        shouldCreateUser: true,
         data: {
           display_name: parsed.data.displayName,
           registration_token: parsed.data.inviteToken,
         },
-        emailRedirectTo: new URL("/auth/callback?next=%2Fdashboard", siteUrl).toString(),
       },
     });
+    if (error) return { error: "invite" };
   } catch {
     return { error: "service" };
   }
+  return { sent: true, email: parsed.data.email, displayName: parsed.data.displayName };
+}
 
-  // Do not reveal whether an email exists or whether an invite token matched.
-  if (signupResult.error) return { error: "invite" };
-  if (signupResult.data.session) redirect("/dashboard");
-  return { sent: true };
+export async function verifySignUpOtpAction(formData: FormData): Promise<never> {
+  const parsed = otpVerifySchema.safeParse({ email: value(formData, "email"), token: value(formData, "token") });
+  if (!parsed.success) redirect("/inscription?error=otp-invalid");
+  let supabase;
+  try { supabase = await createSupabaseServerClient(); } catch { redirect("/inscription?error=configuration"); }
+  try {
+    const { error } = await supabase.auth.verifyOtp({ email: parsed.data.email, token: parsed.data.token, type: "email" });
+    if (error) redirect("/inscription?error=otp-invalid");
+  } catch {
+    redirect("/inscription?error=otp-invalid");
+  }
+  if (!(await validateAuthenticatedUser(supabase))) redirect("/connexion?error=unauthorized");
+  redirect("/dashboard");
 }
 
 export async function requestPasswordResetAction(formData: FormData): Promise<never> {

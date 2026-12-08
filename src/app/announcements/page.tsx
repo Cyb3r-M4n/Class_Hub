@@ -2,6 +2,8 @@ import Link from "next/link";
 import { requireClassHubUser } from "@/lib/auth/current-user";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { DeleteAnnouncementButton } from "@/features/announcements/delete-announcement-button";
+import { canAccessRole } from "@/lib/permissions";
+import { WorkspaceHeader } from "@/components/workspace-header";
 
 export const dynamic = "force-dynamic";
 
@@ -20,13 +22,11 @@ export default async function AnnouncementsPage() {
 
   const annonces = annoncesResult.data ?? [];
 
-  const peutPublier =
-    user.role === "ADMIN" ||
-    user.role === "TEACHER" ||
-    user.role === "DELEGATE";
+  const peutPublier = canAccessRole(user.role, "TEACHER");
 
   return (
-    <main className="min-h-screen px-5 py-6 sm:px-8 lg:px-12">
+    <main className="workspace-page">
+      <WorkspaceHeader user={user} active="/announcements" />
       <header className="mx-auto flex max-w-6xl items-center justify-between border-b border-[#e1e8f0] pb-6 mb-8">
         <div>
           <Link href="/" className="text-sm text-[#718198] hover:text-blue-700">
@@ -70,7 +70,7 @@ export default async function AnnouncementsPage() {
                       {new Date(a.created_at).toLocaleDateString("fr-FR")}
                     </p>
                   </div>
-                  {a.auteur_id === user.id || user.role === "ADMIN" ? (
+                  {a.auteur_id === user.id || canAccessRole(user.role, "MODERATOR") ? (
                     <div className="flex gap-2">
                       <Link
                         href={`/announcements/${a.id}/edit`}

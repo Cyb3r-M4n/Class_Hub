@@ -3,10 +3,10 @@ import { canAccessRole, canManageRole, ROLE_HIERARCHY } from "@/lib/permissions"
 
 describe("Hiérarchie des rôles", () => {
   it("définit une hiérarchie croissante", () => {
-    expect(ROLE_HIERARCHY.STUDENT).toBeLessThan(ROLE_HIERARCHY.DELEGATE);
+    expect(ROLE_HIERARCHY.STUDENT).toBeLessThan(ROLE_HIERARCHY.TEACHER);
+    expect(ROLE_HIERARCHY.TEACHER).toBeLessThan(ROLE_HIERARCHY.DELEGATE);
     expect(ROLE_HIERARCHY.DELEGATE).toBeLessThan(ROLE_HIERARCHY.MODERATOR);
-    expect(ROLE_HIERARCHY.MODERATOR).toBeLessThan(ROLE_HIERARCHY.TEACHER);
-    expect(ROLE_HIERARCHY.TEACHER).toBeLessThan(ROLE_HIERARCHY.ADMIN);
+    expect(ROLE_HIERARCHY.MODERATOR).toBeLessThan(ROLE_HIERARCHY.ADMIN);
   });
 });
 
@@ -46,11 +46,15 @@ describe("canManageRole", () => {
     expect(canManageRole("ADMIN", "STUDENT")).toBe(true);
   });
 
-  it("un enseignant peut attribuer le rôle délégué", () => {
-    expect(canManageRole("TEACHER", "DELEGATE")).toBe(true);
+  it("un modérateur peut gérer les rôles inférieurs, mais pas les rôles égaux ou supérieurs", () => {
+    expect(canManageRole("MODERATOR", "DELEGATE")).toBe(true);
+    expect(canManageRole("MODERATOR", "TEACHER")).toBe(true);
+    expect(canManageRole("MODERATOR", "MODERATOR")).toBe(false);
+    expect(canManageRole("DELEGATE", "MODERATOR")).toBe(false);
   });
 
-  it("un enseignant ne peut pas attribuer le rôle admin", () => {
+  it("un enseignant ne peut pas attribuer un rôle supérieur", () => {
+    expect(canManageRole("TEACHER", "DELEGATE")).toBe(false);
     expect(canManageRole("TEACHER", "ADMIN")).toBe(false);
   });
 });

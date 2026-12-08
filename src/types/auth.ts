@@ -1,9 +1,9 @@
 export const APP_ROLES = [
-  "STUDENT",
-  "DELEGATE",
-  "MODERATOR",
-  "TEACHER",
   "ADMIN",
+  "MODERATOR",
+  "DELEGATE",
+  "TEACHER",
+  "STUDENT",
 ] as const;
 
 export type AppRole = (typeof APP_ROLES)[number];

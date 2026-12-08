@@ -7,7 +7,7 @@ export type NotificationType = 'ANNOUNCEMENT' | 'DOCUMENT' | 'CONCERN_UPDATE' | 
 export type ReportStatus = 'PENDING' | 'REVIEWED' | 'RESOLVED' | 'DISMISSED';
 export type ReportContentType = 'FORUM_TOPIC' | 'FORUM_REPLY' | 'PROJECT' | 'COMMENT';
 export type AccountStatus = 'ACTIVE' | 'SUSPENDED';
-export type AppRole = 'STUDENT' | 'DELEGATE' | 'MODERATOR' | 'TEACHER' | 'ADMIN';
+export type AppRole = 'ADMIN' | 'MODERATOR' | 'DELEGATE' | 'TEACHER' | 'STUDENT';
 
 export interface Database {
   public: {

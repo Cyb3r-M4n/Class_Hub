@@ -7,7 +7,11 @@ export function authErrorMessage(code?: string): string | undefined {
     case "invalid-input":
       return "Vérifiez les champs saisis et réessayez.";
     case "credentials":
-      return "Connexion impossible. Vérifiez votre adresse et votre mot de passe.";
+      return "Connexion impossible. Vérifiez votre adresse email.";
+    case "otp-request":
+      return "Le code n’a pas pu être envoyé. Vérifiez l’adresse email et réessayez.";
+    case "otp-invalid":
+      return "Ce code est invalide ou expiré. Demandez un nouveau code et réessayez.";
     case "unauthorized":
       return "Votre session a expiré ou votre compte n’est pas actif. Connectez-vous à nouveau.";
     case "forbidden":

@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { Bell, FileText, Compass } from "lucide-react";
+import { Bell, FileText, Compass, Pin } from "lucide-react";
 import { AuthAlert } from "@/features/auth/auth-card";
-import { signOutAction } from "@/features/auth/actions";
 import { authErrorMessage } from "@/features/auth/messages";
 import { requireClassHubUser } from "@/lib/auth/current-user";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { canAccessRole } from "@/lib/permissions";
+import { WorkspaceHeader } from "@/components/workspace-header";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,8 @@ export default async function DashboardPage({ searchParams }: {
   const [annoncesResult, documentsResult] = await Promise.all([
     supabase
       .from("announcements")
-      .select("titre, categorie, created_at")
+      .select("titre, categorie, created_at, est_epingle")
+      .order("est_epingle", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(5),
     supabase
@@ -43,20 +45,10 @@ export default async function DashboardPage({ searchParams }: {
   const documents = documentsResult.data ?? [];
 
   return (
-    <main className="min-h-screen px-5 py-6 sm:px-8 lg:px-12">
-      <header className="mx-auto flex max-w-6xl items-center justify-between border-b border-[#e1e8f0] pb-5">
-        <Link className="flex items-center gap-3 font-bold tracking-tight" href="/">
-          <span className="grid size-10 place-items-center rounded-xl bg-[#17365d] text-sm text-white">CH</span>
-          <span className="text-xl">ClassHub</span>
-        </Link>
-        <form action={signOutAction}>
-          <button className="rounded-lg border border-[#d7e1ed] bg-white px-4 py-2.5 text-sm font-semibold hover:border-blue-400" type="submit">
-            Se déconnecter
-          </button>
-        </form>
-      </header>
-
-      <section className="mx-auto max-w-6xl py-12">
+    <>
+      <WorkspaceHeader user={user} active="/dashboard" />
+      <main className="workspace-page">
+      <section className="mx-auto max-w-6xl py-10 sm:py-12">
         {message && <AuthAlert>{message}</AuthAlert>}
         {params.success && (
           <AuthAlert success>
@@ -66,17 +58,13 @@ export default async function DashboardPage({ searchParams }: {
           </AuthAlert>
         )}
 
-        <div className="flex items-center gap-4 mb-8">
-          <p className="text-sm font-semibold text-blue-700">{roleLabels[user.role]}</p>
-          <h1 className="mt-0 text-3xl font-bold tracking-tight">Bonjour, {user.displayName}</h1>
+        <div className="dashboard-hero">
+          <div><p className="dashboard-eyebrow">{roleLabels[user.role]} · Ton espace de travail</p><h1>Bonjour, {user.displayName.split(" ")[0]}.</h1><p>Retrouve rapidement les ressources, informations et échanges utiles à ta promotion.</p></div>
+          <div className="dashboard-hero-actions"><Link href="/courses" className="dashboard-action-primary"><FileText size={16} /> Ouvrir la bibliothèque</Link><Link href="/announcements" className="dashboard-action-secondary"><Bell size={16} /> Voir les annonces</Link></div>
         </div>
 
-        <p className="mt-3 max-w-2xl leading-7 text-[#5e7189]">
-          Votre session est vérifiée côté serveur. Voici un aperçu de votre espace ClassHub.
-        </p>
-
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-xl border border-[#e1e8f0] bg-white p-6 shadow-sm">
+        <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="dashboard-panel lg:col-span-1">
             <div className="flex items-center gap-2 mb-4">
               <Bell className="w-5 h-5 text-blue-700" />
               <h3 className="font-semibold text-[#142b4a]">Annonces récentes</h3>
@@ -86,16 +74,16 @@ export default async function DashboardPage({ searchParams }: {
                 <li className="text-sm text-[#718198]">Aucune annonce pour le moment.</li>
               ) : (
                 annonces.map((a) => (
-                  <li key={a.titre + a.created_at} className="flex items-center justify-between text-sm">
-                    <span className="font-medium">{a.titre}</span>
-                    <span className="text-xs px-2 py-0.5 rounded bg-blue-100 text-blue-700">{a.categorie}</span>
+                  <li key={a.titre + a.created_at} className="flex items-center justify-between gap-2 text-sm">
+                    <Link href="/announcements" className="flex min-w-0 items-center gap-1.5 truncate font-medium">{a.est_epingle && <Pin size={13} className="shrink-0 text-[#c35d44]" aria-label="Épinglée" />}{a.titre}</Link>
+                    <span className={`shrink-0 rounded px-2 py-0.5 text-xs ${a.categorie === "URGENTE" ? "bg-[#fff0eb] text-[#a44431]" : "bg-blue-100 text-blue-700"}`}>{a.categorie}</span>
                   </li>
                 ))
               )}
             </ul>
           </div>
 
-          <div className="rounded-xl border border-[#e1e8f0] bg-white p-6 shadow-sm">
+          <div className="dashboard-panel lg:col-span-1">
             <div className="flex items-center gap-2 mb-4">
               <FileText className="w-5 h-5 text-blue-700" />
               <h3 className="font-semibold text-[#142b4a]">Documents récents</h3>
@@ -114,23 +102,28 @@ export default async function DashboardPage({ searchParams }: {
             </ul>
           </div>
 
-          <div className="rounded-xl border border-[#e1e8f0] bg-white p-6 shadow-sm">
+          <div className="dashboard-panel lg:col-span-1">
             <div className="flex items-center gap-2 mb-4">
               <Compass className="w-5 h-5 text-blue-700" />
               <h3 className="font-semibold text-[#142b4a]">Raccourcis</h3>
             </div>
             <ul className="space-y-3">
-              {user.role === "STUDENT" && (
+              <li><Link href="/courses" className="text-sm text-blue-700 hover:underline">Bibliothèque pédagogique</Link></li>
+              <li><Link href="/announcements" className="text-sm text-blue-700 hover:underline">Annonces</Link></li>
+              <li><Link href="/concerns" className="text-sm text-blue-700 hover:underline">Préoccupations</Link></li>
+              <li><Link href="/events" className="text-sm text-blue-700 hover:underline">Événements</Link></li>
+              <li><Link href="/projects" className="text-sm text-blue-700 hover:underline">Projets</Link></li>
+              <li><Link href="/forum" className="text-sm text-blue-700 hover:underline">Forum</Link></li>
+              {canAccessRole(user.role, "TEACHER") && (
                 <>
-                  <li><Link href="/courses" className="text-sm text-blue-700 hover:underline">Bibliothèque pédagogique</Link></li>
-                  <li><Link href="/announcements" className="text-sm text-blue-700 hover:underline">Annonces</Link></li>
-                  <li><Link href="/concerns" className="text-sm text-blue-700 hover:underline">Préoccupations</Link></li>
+                  <li><Link href="/events/new" className="text-sm text-blue-700 hover:underline">Créer un événement</Link></li>
+                  <li><Link href="/announcements/new" className="text-sm text-blue-700 hover:underline">Publier une annonce</Link></li>
                 </>
               )}
-              {user.role === "TEACHER" && (
+              {canAccessRole(user.role, "MODERATOR") && (
                 <>
-                  <li><Link href="/courses" className="text-sm text-blue-700 hover:underline">Gérer mes documents</Link></li>
-                  <li><Link href="/announcements" className="text-sm text-blue-700 hover:underline">Publier une annonce</Link></li>
+                  <li><Link href="/admin/moderation" className="text-sm text-blue-700 hover:underline">Modérer les contenus</Link></li>
+                  <li><Link href="/admin/documents" className="text-sm text-blue-700 hover:underline">Valider les documents</Link></li>
                 </>
               )}
               {user.role === "ADMIN" && (
@@ -151,6 +144,7 @@ export default async function DashboardPage({ searchParams }: {
           </div>
         )}
       </section>
-    </main>
+      </main>
+    </>
   );
 }

@@ -2,11 +2,12 @@ import Link from "next/link";
 import { requireClassHubUser } from "@/lib/auth/current-user";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { WorkspaceHeader } from "@/components/workspace-header";
 
 export const dynamic = "force-dynamic";
 
 export default async function CoursesPage() {
-  await requireClassHubUser();
+  const user = await requireClassHubUser();
 
   const supabase = await createSupabaseServerClient();
 
@@ -24,7 +25,8 @@ export default async function CoursesPage() {
   const documents = documentsResult.data ?? [];
 
   return (
-    <main className="min-h-screen px-5 py-6 sm:px-8 lg:px-12">
+    <main className="workspace-page">
+      <WorkspaceHeader user={user} active="/courses" />
       <header className="mx-auto flex max-w-6xl items-center justify-between border-b border-[#e1e8f0] pb-6 mb-8">
         <div>
           <Link href="/" className="text-sm text-[#718198] hover:text-blue-700">

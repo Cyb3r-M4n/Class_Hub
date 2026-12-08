@@ -4,14 +4,16 @@ import { Label } from "@/components/label";
 import { requireClassHubUser } from "@/lib/auth/current-user";
 import { createProjectAction } from "@/features/projects/actions";
 import Link from "next/link";
+import { WorkspaceHeader } from "@/components/workspace-header";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewProjectPage() {
-  await requireClassHubUser();
+  const user = await requireClassHubUser();
 
   return (
-    <main className="min-h-screen px-5 py-6 sm:px-8 lg:px-12">
+    <main className="workspace-page">
+      <WorkspaceHeader user={user} active="/projects" />
       <header className="mx-auto flex max-w-6xl items-center justify-between border-b border-[#e1e8f0] pb-6 mb-8">
         <div>
           <Link href="/projects" className="text-sm text-[#718198] hover:text-blue-700">

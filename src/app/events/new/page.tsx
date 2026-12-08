@@ -5,15 +5,18 @@ import { requireClassHubUser } from "@/lib/auth/current-user";
 import { createEventAction } from "@/features/events/actions";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { canAccessRole } from "@/lib/permissions";
+import { WorkspaceHeader } from "@/components/workspace-header";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewEventPage() {
   const user = await requireClassHubUser();
-  if (!["ADMIN", "TEACHER", "DELEGATE"].includes(user.role)) redirect("/events?error=forbidden");
+  if (!canAccessRole(user.role, "TEACHER")) redirect("/events?error=forbidden");
 
   return (
-    <main className="min-h-screen px-5 py-6 sm:px-8 lg:px-12">
+    <main className="workspace-page">
+      <WorkspaceHeader user={user} active="/events" />
       <header className="mx-auto flex max-w-6xl items-center justify-between border-b border-[#e1e8f0] pb-6 mb-8">
         <div>
           <Link href="/events" className="text-sm text-[#718198] hover:text-blue-700">

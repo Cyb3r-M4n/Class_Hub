@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AdminDeleteButton } from "@/components/admin-delete-button";
 import { requireRole } from "@/lib/auth/current-user";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { WorkspaceHeader } from "@/components/workspace-header";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +34,7 @@ export default async function AdminPage({
 
   let sections: DeleteSection[] = [];
   let dataLoadFailed = false;
+  let failedTables: string[] = [];
   if (adminClient) {
     const [usersResult, rolesResult, promotionsResult, subjectsResult, documentsResult, announcementsResult,
       concernsResult, projectsResult, eventsResult, categoriesResult, topicsResult, repliesResult, reportsResult, invitesResult] = await Promise.all([
@@ -52,9 +54,18 @@ export default async function AdminPage({
       adminClient.from("registration_invites").select("id,email,expires_at,consumed_at").order("created_at", { ascending: false }),
     ]);
 
-    dataLoadFailed = [usersResult, rolesResult, promotionsResult, subjectsResult, documentsResult,
-      announcementsResult, concernsResult, projectsResult, eventsResult, categoriesResult, topicsResult,
-      repliesResult, reportsResult, invitesResult].some((result) => result.error !== null);
+    const queryResults = [
+      ["profiles", usersResult], ["user_roles", rolesResult], ["promotions", promotionsResult],
+      ["subjects", subjectsResult], ["documents", documentsResult], ["announcements", announcementsResult],
+      ["concerns", concernsResult], ["projects", projectsResult], ["events", eventsResult],
+      ["forum_categories", categoriesResult], ["forum_topics", topicsResult], ["forum_replies", repliesResult],
+      ["reports", reportsResult], ["registration_invites", invitesResult],
+    ] as const;
+    failedTables = queryResults.filter(([, result]) => result.error !== null).map(([table, result]) => {
+      console.error(`[admin] Chargement impossible pour ${table}:`, result.error?.code, result.error?.message);
+      return table;
+    });
+    dataLoadFailed = failedTables.length > 0;
 
     const users = usersResult.data ?? [];
     const roles = new Map((rolesResult.data ?? []).map((item) => [item.user_id, item.role]));
@@ -135,7 +146,8 @@ export default async function AdminPage({
   };
 
   return (
-    <main className="min-h-screen px-5 py-6 sm:px-8 lg:px-12">
+    <main className="workspace-page">
+      <WorkspaceHeader user={actor} active="/admin" />
       <header className="mx-auto mb-8 flex max-w-6xl items-center justify-between border-b border-[#e1e8f0] pb-6">
         <div>
           <Link href="/dashboard" className="text-sm text-[#718198] hover:text-blue-700">← Retour au tableau de bord</Link>
@@ -169,7 +181,9 @@ export default async function AdminPage({
           </p>
         ) : dataLoadFailed ? (
           <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-            Impossible de charger toutes les données à supprimer. Vérifie que les migrations Supabase sont appliquées.
+            Impossible de charger toutes les données à supprimer.
+            {failedTables.length > 0 && <span className="mt-2 block">Tables en erreur : <code>{failedTables.join(", ")}</code>.</span>}
+            <span className="mt-2 block">Vérifie que <code>SUPABASE_SERVICE_ROLE_KEY</code> sur Vercel correspond au projet Supabase utilisé par l’application et que les migrations sont appliquées.</span>
           </p>
         ) : (
           <div className="grid gap-5 lg:grid-cols-2">

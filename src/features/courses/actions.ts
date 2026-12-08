@@ -9,6 +9,7 @@ import { removeFromQuarantine, removeFromDocuments, moveToDocuments } from "@/li
 import { auditLog } from "@/lib/security/audit-log";
 import { inspectZipArchive } from "@/lib/security/zip-inspection";
 import { z } from "zod";
+import { canAccessRole } from "@/lib/permissions";
 
 const uploadMetadataSchema = z.object({
   subjectId: z.string().uuid(),
@@ -103,7 +104,7 @@ export async function finalizeDocumentUploadAction(formData: FormData): Promise<
 export async function moderateDocumentAction(documentId: string, decision: "VALIDATED" | "REJECTED"): Promise<never> {
   const user = await getCurrentClassHubUser();
   if (!user) redirect("/connexion?error=unauthorized");
-  if (user.role !== "ADMIN") redirect("/dashboard?error=forbidden");
+  if (!canAccessRole(user.role, "MODERATOR")) redirect("/dashboard?error=forbidden");
 
   const supabase = await createSupabaseServerClient();
   const { data: document, error } = await supabase
@@ -149,8 +150,7 @@ export async function deleteDocumentAction(documentId: string): Promise<never> {
     redirect("/courses?error=not-found");
   }
 
-  const isAdmin = user.role === "ADMIN";
-  if (document.uploader_id !== user.id && !isAdmin) {
+  if (document.uploader_id !== user.id && user.role !== "ADMIN") {
     redirect("/courses?error=forbidden");
   }
 

@@ -1,86 +1,55 @@
-import { ArrowRight, BookOpen, CalendarDays, MessagesSquare, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import { ArrowDown, ArrowRight, BookOpen, CalendarDays, FileText, LockKeyhole, Megaphone, MessageCircle } from "lucide-react";
 
 const features = [
-  { icon: BookOpen, title: "Ressources pédagogiques", description: "Cours, travaux et supports organisés pour les retrouver facilement." },
-  { icon: MessagesSquare, title: "Communication claire", description: "Annonces et échanges réunis dans un espace commun." },
-  { icon: CalendarDays, title: "Vie de promotion", description: "Événements et échéances accessibles au même endroit." },
+  { number: "01", title: "Les cours, faciles à retrouver", text: "Une bibliothèque organisée par matière pour retrouver les supports, TD et examens.", icon: BookOpen },
+  { number: "02", title: "Les infos qui comptent", text: "Les annonces importantes de la promotion au même endroit, sans les perdre dans les messages.", icon: Megaphone },
+  { number: "03", title: "L’entraide au quotidien", text: "Pose une question, suis les événements et découvre les projets de ta communauté.", icon: MessageCircle },
 ];
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen px-5 py-6 sm:px-8 lg:px-12">
-      <header className="mx-auto flex max-w-6xl items-center justify-between">
-        <Link className="flex items-center gap-3 font-bold tracking-tight" href="/" aria-label="ClassHub, accueil">
-          <span className="grid size-10 place-items-center rounded-xl bg-[#17365d] text-sm text-white">CH</span>
-          <span className="text-xl">ClassHub</span>
+    <main className="home-page">
+      <header className="home-topbar">
+        <Link className="home-brand" href="/" aria-label="ClassHub, accueil">
+          <span className="home-brand-mark">C<span>H</span></span><span>classhub<span style={{ color: "var(--accent)" }}>.</span></span>
         </Link>
-        <Link className="rounded-lg border border-[#d7e1ed] bg-white px-4 py-2.5 text-sm font-semibold hover:border-blue-400" href="/connexion">
-          Connexion <span aria-hidden="true">→</span>
-        </Link>
+        <Link className="home-top-link" href="/connexion">Connexion <span aria-hidden="true">↗</span></Link>
       </header>
 
-      <section className="mx-auto grid max-w-6xl gap-12 py-20 sm:py-28 lg:grid-cols-[1.15fr_.85fr] lg:items-center">
+      <section className="home-hero">
         <div>
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800">
-            <ShieldCheck size={15} aria-hidden="true" /> L’espace commun de votre promotion
-          </p>
-          <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight text-[#142b4a] sm:text-5xl lg:text-6xl">
-            Apprendre ensemble, <span className="text-blue-700">plus simplement.</span>
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-8 text-[#5e7189]">
-            Cours, annonces, entraide et projets réunis dans un espace académique conçu pour votre promotion.
-          </p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Link className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white shadow-sm hover:bg-blue-800" href="/connexion">
-              Accéder à ClassHub <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-            <a className="inline-flex items-center justify-center rounded-lg border border-[#d7e1ed] bg-white px-5 py-3 font-semibold hover:border-blue-400" href="#fonctionnalites">
-              Découvrir la plateforme
-            </a>
+          <p className="home-kicker"><span className="home-kicker-dot" /> L’espace de ta promotion</p>
+          <h1 className="home-title">On avance mieux <em>ensemble.</em></h1>
+          <p className="home-intro">Cours, annonces, entraide et projets : retrouve l’essentiel de ta vie académique dans un seul espace, pensé pour ta promotion.</p>
+          <div className="home-actions">
+            <Link className="home-primary-action" href="/connexion">Entrer dans mon espace <ArrowRight size={16} aria-hidden="true" /></Link>
+            <a className="home-secondary-action" href="#essentiels">Découvrir ClassHub <ArrowDown size={15} aria-hidden="true" /></a>
           </div>
-          <p className="mt-5 text-sm text-[#6b7c91]">Accès réservé aux membres autorisés de la communauté académique.</p>
+          <p className="home-trust"><span className="home-trust-mark"><LockKeyhole size={13} aria-hidden="true" /></span> Accès réservé aux membres invités de la promotion.</p>
         </div>
 
-        <div className="rounded-3xl border border-[#e1e8f0] bg-white p-5 shadow-[0_24px_70px_-42px_rgba(20,43,74,.35)] sm:p-7">
-          <div className="flex items-center justify-between border-b border-[#edf1f6] pb-5">
-            <div><p className="text-sm text-[#718198]">Votre espace académique</p><p className="mt-1 font-semibold">Tout au même endroit</p></div>
-            <span className="size-2.5 rounded-full bg-emerald-500" aria-label="Disponible" />
-          </div>
-          <div className="space-y-3 py-5">
-            {[
-              ["01", "Bibliothèque", "Retrouvez les supports de cours"],
-              ["02", "Annonces", "Suivez les informations importantes"],
-              ["03", "Entraide", "Posez vos questions à la promotion"],
-            ].map(([number, title, detail]) => (
-              <div key={number} className="flex items-center gap-4 rounded-2xl bg-[#f6f8fb] p-4">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-xs font-bold text-blue-700 shadow-sm">{number}</span>
-                <div><p className="font-semibold">{title}</p><p className="mt-1 text-sm text-[#718198]">{detail}</p></div>
-              </div>
-            ))}
-          </div>
-          <p className="border-t border-[#edf1f6] pt-4 text-xs leading-5 text-[#718198]">Les contenus privés sont réservés aux personnes autorisées.</p>
+        <div className="home-preview" aria-label="Aperçu des espaces ClassHub">
+          <div className="home-preview-top"><span className="home-preview-caption">Ton espace de travail</span><span className="home-preview-online">Tout est réuni</span></div>
+          <p className="home-preview-welcome">Une journée plus claire, ça commence ici.</p>
+          <div className="home-preview-item"><span className="home-preview-icon"><BookOpen size={18} /></span><span className="home-preview-text"><strong>Bibliothèque pédagogique</strong><small>Les ressources classées par matière</small></span><ArrowRight className="home-preview-arrow" size={15} /></div>
+          <div className="home-preview-item"><span className="home-preview-icon"><Megaphone size={18} /></span><span className="home-preview-text"><strong>Annonces de la promotion</strong><small>Les informations à ne pas manquer</small></span><ArrowRight className="home-preview-arrow" size={15} /></div>
+          <div className="home-preview-item"><span className="home-preview-icon"><CalendarDays size={18} /></span><span className="home-preview-text"><strong>Vie étudiante</strong><small>Événements, projets et entraide</small></span><ArrowRight className="home-preview-arrow" size={15} /></div>
+          <div className="home-preview-footer">Un compte, des espaces simples à utiliser. Les contenus privés restent accessibles aux membres autorisés.</div>
         </div>
       </section>
 
-      <section id="fonctionnalites" className="mx-auto max-w-6xl border-t border-[#e1e8f0] py-14 sm:py-16">
-        <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">Un espace pour avancer</p>
-        <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">Les essentiels de la promotion, réunis.</h2>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {features.map(({ icon: Icon, title, description }) => (
-            <article key={title} className="rounded-2xl border border-[#e1e8f0] bg-white p-6">
-              <Icon size={21} className="text-blue-700" aria-hidden="true" />
-              <h3 className="mt-4 font-semibold">{title}</h3>
-              <p className="mt-2 text-sm leading-6 text-[#5e7189]">{description}</p>
-            </article>
-          ))}
+      <section id="essentiels" className="home-features">
+        <div className="home-section-title">
+          <div><p>Les essentiels</p><h2>Moins chercher. Plus avancer.</h2></div>
+          <span>Tout ce dont la promotion a besoin pour partager, apprendre et s’organiser.</span>
+        </div>
+        <div className="home-feature-grid">
+          {features.map(({ number, title, text, icon: Icon }) => <article key={number} className="home-feature"><span className="home-feature-number">{number} / <Icon size={14} className="ml-1 inline" aria-hidden="true" /></span><h3>{title}</h3><p>{text}</p></article>)}
         </div>
       </section>
 
-      <footer className="mx-auto flex max-w-6xl flex-col gap-2 border-t border-[#e1e8f0] py-6 text-sm text-[#718198] sm:flex-row sm:justify-between">
-        <span>ClassHub · Centraliser. Communiquer. Collaborer. Progresser.</span>
-        <Link className="hover:text-blue-700" href="/confidentialite">Confidentialité</Link>
-      </footer>
+      <footer className="home-footer"><span>ClassHub · Apprendre, partager, construire ensemble.</span><Link href="/confidentialite" className="hover:text-[#18385a]">Confidentialité</Link><span className="hidden sm:inline"><FileText className="mr-1 inline" size={12} /> Un espace pour toute la promotion</span></footer>
     </main>
   );
 }

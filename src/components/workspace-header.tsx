@@ -1,0 +1,46 @@
+import Link from "next/link";
+import { BookOpen, CalendarDays, ClipboardList, FileText, LayoutDashboard, LogOut, Megaphone, MessageCircle, ShieldCheck, Users } from "lucide-react";
+import { signOutAction } from "@/features/auth/actions";
+import { ROLE_LABELS } from "@/lib/permissions";
+import type { AppRole, ClassHubUser } from "@/types/auth";
+
+const links: { label: string; href: string; icon: typeof LayoutDashboard; roles?: AppRole[] }[] = [
+  { label: "Aperçu", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Ressources", href: "/courses", icon: BookOpen },
+  { label: "Annonces", href: "/announcements", icon: Megaphone },
+  { label: "Demandes", href: "/concerns", icon: ClipboardList },
+  { label: "Forum", href: "/forum", icon: MessageCircle },
+  { label: "Événements", href: "/events", icon: CalendarDays },
+  { label: "Projets", href: "/projects", icon: FileText },
+  { label: "Modération", href: "/admin/moderation", roles: ["MODERATOR", "ADMIN"], icon: ShieldCheck },
+  { label: "Administration", href: "/admin", roles: ["ADMIN"], icon: Users },
+];
+
+export function WorkspaceHeader({ user, active }: { user: Pick<ClassHubUser, "displayName" | "role">; active?: string }) {
+  const initials = user.displayName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  const visibleLinks = links.filter((item) => !item.roles || item.roles.includes(user.role));
+
+  return (
+    <header className="workspace-header">
+      <div className="workspace-header-top">
+        <Link href="/dashboard" className="workspace-brand" aria-label="ClassHub, tableau de bord">
+          <span className="workspace-brand-mark">C<span>H</span></span>
+          <span>classhub<span className="workspace-brand-period">.</span></span>
+        </Link>
+        <div className="workspace-account">
+          <span className="workspace-avatar" aria-hidden="true">{initials || "C"}</span>
+          <span className="workspace-account-copy"><strong>{user.displayName}</strong><small>{ROLE_LABELS[user.role]}</small></span>
+          <form action={signOutAction}>
+            <button className="workspace-signout" type="submit" aria-label="Se déconnecter" title="Se déconnecter"><LogOut size={17} /><span>Quitter</span></button>
+          </form>
+        </div>
+      </div>
+      <nav className="workspace-nav" aria-label="Navigation principale">
+        {visibleLinks.map(({ href, icon: Icon, label }) => {
+          const selected = active === href || (href !== "/dashboard" && active?.startsWith(`${href}/`));
+          return <Link key={href} href={href} aria-current={selected ? "page" : undefined} className={`workspace-nav-link${selected ? " is-active" : ""}`}><Icon size={16} aria-hidden="true" /><span>{label}</span></Link>;
+        })}
+      </nav>
+    </header>
+  );
+}

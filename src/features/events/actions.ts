@@ -5,11 +5,12 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentClassHubUser } from "@/lib/auth/current-user";
 import { eventSchema } from "@/lib/validations";
 import { auditLog } from "@/lib/security/audit-log";
+import { canAccessRole } from "@/lib/permissions";
 
 export async function createEventAction(formData: FormData): Promise<never> {
   const user = await getCurrentClassHubUser();
   if (!user) redirect("/connexion?error=unauthorized");
-  if (!["ADMIN", "TEACHER", "DELEGATE"].includes(user.role)) redirect("/events?error=forbidden");
+  if (!canAccessRole(user.role, "TEACHER")) redirect("/events?error=forbidden");
 
   const rawStart = formData.get("date_debut");
   const rawEnd = formData.get("date_fin");

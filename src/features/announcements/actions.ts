@@ -5,6 +5,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentClassHubUser } from "@/lib/auth/current-user";
 import { announcementSchema } from "@/lib/validations";
 import { auditLog } from "@/lib/security/audit-log";
+import { canAccessRole } from "@/lib/permissions";
 
 export async function createAnnouncementAction(formData: FormData): Promise<never> {
   const user = await getCurrentClassHubUser();
@@ -24,11 +25,7 @@ export async function createAnnouncementAction(formData: FormData): Promise<neve
   const { titre, contenu, categorie, promotionId } = parsed.data;
 
   // Vérification des rôles autorisés
-  if (
-    user.role !== "ADMIN" &&
-    user.role !== "TEACHER" &&
-    user.role !== "DELEGATE"
-  ) {
+  if (!canAccessRole(user.role, "TEACHER")) {
     redirect("/announcements?error=forbidden");
   }
 
@@ -70,10 +67,7 @@ export async function updateAnnouncementAction(
     redirect("/announcements?error=not-found");
   }
 
-  if (
-    announcement.auteur_id !== user.id &&
-    user.role !== "ADMIN"
-  ) {
+  if (announcement.auteur_id !== user.id && !canAccessRole(user.role, "MODERATOR")) {
     redirect("/announcements?error=forbidden");
   }
 
@@ -123,10 +117,7 @@ export async function deleteAnnouncementAction(id: string): Promise<never> {
     redirect("/announcements?error=not-found");
   }
 
-  if (
-    announcement.auteur_id !== user.id &&
-    user.role !== "ADMIN"
-  ) {
+  if (announcement.auteur_id !== user.id && !canAccessRole(user.role, "MODERATOR")) {
     redirect("/announcements?error=forbidden");
   }
 

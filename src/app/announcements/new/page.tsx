@@ -3,16 +3,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/label";
 import { requireClassHubUser } from "@/lib/auth/current-user";
 import { createAnnouncementAction } from "@/features/announcements/actions";
+import { canAccessRole } from "@/lib/permissions";
 import Link from "next/link";
+import { WorkspaceHeader } from "@/components/workspace-header";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewAnnouncementPage() {
   const user = await requireClassHubUser();
 
-  if (user.role !== "ADMIN" && user.role !== "TEACHER" && user.role !== "DELEGATE") {
+  if (!canAccessRole(user.role, "TEACHER")) {
     return (
-      <main className="min-h-screen px-5 py-6 sm:px-8 lg:px-12">
+      <main className="workspace-page">
+        <WorkspaceHeader user={user} active="/announcements" />
         <section className="mx-auto max-w-2xl py-12">
           <div className="rounded-xl border border-[#e1e8f0] bg-white p-8 text-center">
             <h1 className="text-xl font-bold text-[#142b4a]">Accès non autorisé</h1>
@@ -29,7 +32,8 @@ export default async function NewAnnouncementPage() {
   }
 
   return (
-    <main className="min-h-screen px-5 py-6 sm:px-8 lg:px-12">
+    <main className="workspace-page">
+      <WorkspaceHeader user={user} active="/announcements" />
       <header className="mx-auto flex max-w-6xl items-center justify-between border-b border-[#e1e8f0] pb-6 mb-8">
         <div>
           <Link href="/announcements" className="text-sm text-[#718198] hover:text-blue-700">

@@ -3,6 +3,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import type { AppRole, ClassHubUser } from "@/types/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { canAccessRole } from "@/lib/permissions";
 
 export async function getCurrentClassHubUser(): Promise<ClassHubUser | null> {
   const supabase = await createSupabaseServerClient();
@@ -36,6 +37,6 @@ export async function requireClassHubUser(): Promise<ClassHubUser> {
 
 export async function requireRole(requiredRole: AppRole): Promise<ClassHubUser> {
   const user = await requireClassHubUser();
-  if (user.role !== requiredRole) redirect("/dashboard?error=forbidden");
+  if (!canAccessRole(user.role, requiredRole)) redirect("/dashboard?error=forbidden");
   return user;
 }

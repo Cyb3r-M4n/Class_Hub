@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/auth/current-user";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { WorkspaceHeader } from "@/components/workspace-header";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminAuditPage() {
-  await requireRole("ADMIN");
+  const user = await requireRole("ADMIN");
 
   const supabase = await createSupabaseServerClient();
   const { data: logs } = await supabase
@@ -15,7 +16,8 @@ export default async function AdminAuditPage() {
     .limit(50);
 
   return (
-    <main className="min-h-screen px-5 py-6 sm:px-8 lg:px-12">
+    <main className="workspace-page">
+      <WorkspaceHeader user={user} active="/admin" />
       <header className="mx-auto flex max-w-6xl items-center justify-between border-b border-[#e1e8f0] pb-6 mb-8">
         <div>
           <Link href="/admin" className="text-sm text-[#718198] hover:text-blue-700">

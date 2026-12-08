@@ -2,11 +2,12 @@ import Link from "next/link";
 import { requireRole } from "@/lib/auth/current-user";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { moderateDocumentAction } from "@/features/courses/actions";
+import { WorkspaceHeader } from "@/components/workspace-header";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminDocumentsPage() {
-  await requireRole("ADMIN");
+  const user = await requireRole("MODERATOR");
 
   const supabase = await createSupabaseServerClient();
   const { data: documents } = await supabase
@@ -15,11 +16,12 @@ export default async function AdminDocumentsPage() {
     .order("created_at", { ascending: false });
 
   return (
-    <main className="min-h-screen px-5 py-6 sm:px-8 lg:px-12">
+    <main className="workspace-page">
+      <WorkspaceHeader user={user} active="/admin/moderation" />
       <header className="mx-auto flex max-w-6xl items-center justify-between border-b border-[#e1e8f0] pb-6 mb-8">
         <div>
-          <Link href="/admin" className="text-sm text-[#718198] hover:text-blue-700">
-            ← Retour à l&apos;administration
+          <Link href="/admin/moderation" className="text-sm text-[#718198] hover:text-blue-700">
+            ← Retour à la modération
           </Link>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Documents</h1>
         </div>

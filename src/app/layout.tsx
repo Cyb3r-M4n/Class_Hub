@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ClassHub — Centraliser. Communiquer. Collaborer. Progresser.",
-  description: "L’espace académique commun pour apprendre, partager et construire ensemble.",
+  title: "ClassHub — L’espace de ta promotion",
+  description: "Cours, annonces, entraide et projets réunis dans un espace académique simple à utiliser.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useSyncExternalStore } from "react";
-import { signUpAction } from "@/features/auth/actions";
+import { signUpAction, verifySignUpOtpAction } from "@/features/auth/actions";
 import { authErrorMessage } from "@/features/auth/messages";
 import { AuthAlert, fieldClass, labelClass, submitClass } from "@/features/auth/auth-card";
 
@@ -31,8 +31,24 @@ export function InviteSignupForm() {
     if (inviteToken) window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
   }, [inviteToken]);
 
-  if (state?.sent) {
-    return <AuthAlert success>Compte créé. Consultez votre boîte email pour confirmer l’adresse avant de vous connecter.</AuthAlert>;
+  if (state?.sent && state.email) {
+    return (
+      <>
+        <AuthAlert success>Un code de vérification a été envoyé à {state.email}. Entrez-le ci-dessous pour activer votre compte.</AuthAlert>
+        <form action={verifySignUpOtpAction}>
+          <input type="hidden" name="email" value={state.email} />
+          <label className={labelClass} htmlFor="token">Code reçu par email</label>
+          <input className={fieldClass} id="token" name="token" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,8}" minLength={6} maxLength={8} required />
+          <button className={submitClass} type="submit">Vérifier et créer le compte</button>
+        </form>
+        <form className="mt-3" action={formAction}>
+          <input type="hidden" name="invite_token" value={inviteToken} />
+          <input type="hidden" name="display_name" value={state.displayName ?? ""} />
+          <input type="hidden" name="email" value={state.email} />
+          <button className="w-full py-2 text-sm font-medium text-blue-700 hover:underline" type="submit">Renvoyer un code</button>
+        </form>
+      </>
+    );
   }
 
   return (
@@ -45,9 +61,7 @@ export function InviteSignupForm() {
         <input className={fieldClass} id="display_name" name="display_name" autoComplete="name" required minLength={1} maxLength={80} />
         <label className={`${labelClass} mt-4`} htmlFor="email">Adresse email invitée</label>
         <input className={fieldClass} id="email" name="email" type="email" autoComplete="email" required maxLength={254} />
-        <label className={`${labelClass} mt-4`} htmlFor="password">Mot de passe</label>
-        <input className={fieldClass} id="password" name="password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} aria-describedby="password-hint" />
-        <p className="mt-1.5 text-xs text-[#718198]" id="password-hint">12 caractères minimum. Votre rôle initial sera étudiant.</p>
+        <p className="mt-4 text-xs text-[#718198]">Un code à usage unique sera envoyé à cette adresse. Votre rôle initial sera étudiant.</p>
         <button className={submitClass} type="submit" disabled={!inviteToken || pending}>
           {pending ? "Création du compte…" : "Créer mon compte"}
         </button>

@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
   validateZipFileName,
-  validateZipSize,
   generateZipFileName,
   isForbiddenExtension,
 } from "@/lib/security/zip-validation";

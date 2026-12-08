@@ -7,7 +7,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { auditLog } from "@/lib/security/audit-log";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
-const roles = ["STUDENT", "DELEGATE", "MODERATOR", "TEACHER", "ADMIN"] as const;
+const roles = ["ADMIN", "MODERATOR", "DELEGATE", "TEACHER", "STUDENT"] as const;
 export async function updateUserAdminAction(userId: string, formData: FormData): Promise<never> {
   const actor = await getCurrentClassHubUser();
   if (!actor || actor.role !== "ADMIN") redirect("/dashboard?error=forbidden");
