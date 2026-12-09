@@ -1,6 +1,9 @@
 begin;
 
-select plan(16);
+select plan(20);
+
+insert into public.promotions (id, nom, code, niveau)
+values ('30000000-0000-4000-8000-000000000001', 'Test Promotion', 'TESTPROMO', 'L1');
 
 insert into public.registration_invites (email, token_hash, created_at, expires_at)
 values
@@ -86,6 +89,16 @@ select lives_ok(
   $$ update public.profiles set display_name = 'Updated Name' where id = '20000000-0000-4000-8000-000000000001' $$,
   'student may update their own display name'
 );
+select throws_ok(
+  $$ insert into public.subjects (promotion_id, nom, code) values ('30000000-0000-4000-8000-000000000001', 'Mathématiques', 'MATH101') $$,
+  '42501', null,
+  'student cannot create a subject'
+);
+select throws_ok(
+  $$ insert into public.promotions (nom, code, niveau) values ('Student Promotion', 'STUDENTPROMO', 'L1') $$,
+  '42501', null,
+  'student cannot create a promotion'
+);
 
 reset role;
 set local role authenticated;
@@ -93,6 +106,14 @@ select set_config('request.jwt.claim.sub', '20000000-0000-4000-8000-000000000003
 select set_config('request.jwt.claim.role', 'authenticated', true);
 select is((select count(*)::int from public.profiles), 3, 'admin can read all profiles');
 select is((select count(*)::int from public.user_roles), 3, 'admin can read all role assignments');
+select lives_ok(
+  $$ insert into public.subjects (promotion_id, nom, code) values ('30000000-0000-4000-8000-000000000001', 'Mathématiques', 'MATH101') $$,
+  'admin can create a subject for a promotion'
+);
+select lives_ok(
+  $$ insert into public.promotions (nom, code, niveau) values ('Admin Promotion', 'ADMINPROMO', 'L2') $$,
+  'admin can create a promotion'
+);
 
 reset role;
 select * from finish();

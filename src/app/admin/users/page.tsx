@@ -6,18 +6,27 @@ import { AdminCreateUserForm } from "@/features/auth/admin-create-user-form";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminUsersPage() {
+export default async function AdminUsersPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const user = await requireRole("ADMIN");
+  const params = await searchParams;
+  const parsedPage = Number.parseInt(params.page ?? "1", 10);
+  const page = Number.isSafeInteger(parsedPage) && parsedPage > 0 && parsedPage <= 100_000 ? parsedPage : 1;
+  const pageSize = 50;
+  const offset = (page - 1) * pageSize;
 
   const supabase = await createSupabaseServerClient();
 
-  const [profilesResult, rolesResult] = await Promise.all([
-    supabase.from("profiles").select("*").order("created_at", { ascending: false }),
-    supabase.from("user_roles").select("*").order("role"),
-  ]);
+  const profilesResult = await supabase.from("profiles")
+    .select("id,display_name,status,created_at")
+    .order("created_at", { ascending: false }).range(offset, offset + pageSize);
+  const pageProfiles = (profilesResult.data ?? []).slice(0, pageSize);
+  const rolesResult = pageProfiles.length
+    ? await supabase.from("user_roles").select("user_id,role").in("user_id", pageProfiles.map((profile) => profile.id))
+    : { data: [], error: null };
 
-  const profiles = profilesResult.data ?? [];
-  const roles = rolesResult.data ?? [];
+  const profiles = pageProfiles;
+  const roles = new Map((rolesResult.data ?? []).map((role) => [role.user_id, role.role]));
+  const hasNextPage = (profilesResult.data?.length ?? 0) > pageSize;
 
   return (
     <main className="workspace-page">
@@ -37,6 +46,7 @@ export default async function AdminUsersPage() {
 
       <section className="mx-auto max-w-6xl">
         <div className="rounded-xl border border-[#e1e8f0] bg-white shadow-sm overflow-hidden">
+          {(profilesResult.error || rolesResult.error) && <p role="alert" className="border-b border-red-200 bg-red-50 p-4 text-sm text-red-800">La liste des utilisateurs n’a pas pu être chargée.</p>}
           <table className="w-full text-left">
             <thead>
               <tr className="border-b border-[#e1e8f0] bg-[#f6f8fb]">
@@ -56,7 +66,7 @@ export default async function AdminUsersPage() {
                 </tr>
               ) : (
                 profiles.map((p) => {
-                  const role = roles.find((r) => r.user_id === p.id);
+                  const role = roles.get(p.id);
                   return (
                     <tr key={p.id}>
                       <td className="px-4 py-3 text-sm font-medium">{p.display_name}</td>
@@ -94,6 +104,11 @@ export default async function AdminUsersPage() {
             </tbody>
           </table>
         </div>
+        {(page > 1 || hasNextPage) && <nav aria-label="Pagination des utilisateurs" className="mt-4 flex items-center justify-between">
+          {page > 1 ? <Link href={`/admin/users?page=${page - 1}`} className="rounded-lg border border-[#d7e1ed] bg-white px-4 py-2 text-sm font-medium text-[#314967] hover:bg-[#f6f8fb]">← Précédent</Link> : <span />}
+          <span className="text-xs text-[#718198]">Page {page}</span>
+          {hasNextPage ? <Link href={`/admin/users?page=${page + 1}`} className="rounded-lg border border-[#d7e1ed] bg-white px-4 py-2 text-sm font-medium text-[#314967] hover:bg-[#f6f8fb]">Suivant →</Link> : <span />}
+        </nav>}
       </section>
     </main>
   );

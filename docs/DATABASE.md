@@ -6,7 +6,7 @@ PostgreSQL, UUID comme clés primaires, `created_at`/`updated_at` en UTC, clés 
 
 ## Modèle cible
 
-`profiles`, `user_roles` (enum `app_role`), `registration_invites`, `audit_logs`, puis `promotions`, `subjects`, `documents`, `announcements`, `concerns`, `concern_updates`, `projects`, `project_members`, `events`, `event_registrations`, `forum_categories`, `forum_topics`, `forum_replies`, `notifications` et `reports` dans les phases métier.
+`profiles`, `user_roles` (enum `app_role`), `registration_invites`, `audit_logs`, puis `promotions`, `subjects`, `documents`, `announcements`, `concerns`, `concern_updates`, `projects`, `project_members`, `events`, `event_registrations`, `forum_categories`, `forum_topics`, `forum_replies`, `notifications` et `reports` dans les phases métier. La migration `202612090001_admin_subject_creation.sql` autorise uniquement les administrateurs à créer des promotions et matières via RLS.
 
 La migration `202611230003_access_and_moderation_fixes.sql` durcit les règles de confidentialité et de modération, amorce les catégories du forum et ajoute les politiques Storage pour les buckets `documents` et `quarantine`.
 

@@ -11,7 +11,7 @@ export default async function AdminAuditPage() {
   const supabase = await createSupabaseServerClient();
   const { data: logs } = await supabase
     .from("audit_logs")
-    .select("*")
+    .select("id,action,actor_id,created_at")
     .order("created_at", { ascending: false })
     .limit(50);
 

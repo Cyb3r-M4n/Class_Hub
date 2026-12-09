@@ -17,6 +17,8 @@ La page `/admin` permet de supprimer des comptes, promotions, matières, documen
 
 Depuis **Administration → Utilisateurs**, un administrateur peut créer directement un compte en renseignant le nom, l’adresse e-mail, un mot de passe initial et le rôle. Le mot de passe doit contenir au moins 12 caractères. L’adresse doit être unique; le compte est actif et confirmé dès sa création. Transmettre le mot de passe au titulaire par un canal sûr.
 
+Depuis **Administration → Matières**, un administrateur peut ajouter une promotion, puis les matières associées en renseignant leur nom et leur code. Les étudiants et les autres rôles ne disposent pas des droits d’écriture correspondants; ces règles sont aussi appliquées dans Supabase RLS.
+
 La suppression d’un compte retire aussi ses données liées et ses fichiers Storage. L’administrateur connecté et le dernier administrateur actif sont protégés. La fonctionnalité requiert la clé serveur Supabase (`SUPABASE_SECRET_KEY`, ou l’ancienne `SUPABASE_SERVICE_ROLE_KEY`) dans l’environnement serveur local et dans Vercel; ne jamais exposer cette clé au client.
 
 - Créer le premier administrateur via une procédure d’amorçage serveur documentée, non exposée dans l’inscription publique; retirer ensuite toute clé temporaire.

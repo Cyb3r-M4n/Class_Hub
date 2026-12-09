@@ -12,10 +12,10 @@ export default async function CoursesPage() {
   const supabase = await createSupabaseServerClient();
 
   const [subjectsResult, documentsResult] = await Promise.all([
-    supabase.from("subjects").select("*").order("nom"),
+    supabase.from("subjects").select("id,nom,code").order("nom").limit(500),
     supabase
       .from("documents")
-      .select("*, subjects(nom, code)")
+      .select("id,titre,type_document,created_at,subjects(nom)")
       .eq("statut_validation", "VALIDATED")
       .order("created_at", { ascending: false })
       .limit(20),
@@ -90,7 +90,7 @@ export default async function CoursesPage() {
                         {doc.type_document}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-sm">{doc.subjects?.nom || "—"}</td>
+                    <td className="px-4 py-3 text-sm">{doc.subjects?.[0]?.nom || "—"}</td>
                     <td className="px-4 py-3 text-sm text-[#718198]">
                       {new Date(doc.created_at).toLocaleDateString("fr-FR")}
                     </td>
