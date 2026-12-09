@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireRole } from "@/lib/auth/current-user";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { WorkspaceHeader } from "@/components/workspace-header";
+import { AdminCreateUserForm } from "@/features/auth/admin-create-user-form";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,10 @@ export default async function AdminUsersPage() {
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Utilisateurs</h1>
         </div>
       </header>
+
+      <section className="mx-auto max-w-6xl">
+        <AdminCreateUserForm />
+      </section>
 
       <section className="mx-auto max-w-6xl">
         <div className="rounded-xl border border-[#e1e8f0] bg-white shadow-sm overflow-hidden">

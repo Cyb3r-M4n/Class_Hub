@@ -1,11 +1,92 @@
 "use server";
 
+import { createHash, randomBytes } from "node:crypto";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getCurrentClassHubUser } from "@/lib/auth/current-user";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { auditLog } from "@/lib/security/audit-log";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { createAdminUserSchema } from "@/features/auth/invitations";
+
+export async function createAdminUserAction(
+  _previousState: { error?: string; created?: boolean; email?: string; role?: string } | null,
+  formData: FormData,
+) {
+  const actor = await getCurrentClassHubUser();
+  if (!actor || actor.role !== "ADMIN") return { error: "forbidden" };
+
+  const parsed = createAdminUserSchema.safeParse({
+    email: formData.get("email"),
+    displayName: formData.get("display_name"),
+    password: formData.get("password"),
+    role: formData.get("role"),
+  });
+  if (!parsed.success) return { error: "invalid-input" };
+
+  let admin;
+  try {
+    admin = createSupabaseAdminClient();
+  } catch {
+    return { error: "configuration" };
+  }
+
+  const token = randomBytes(32).toString("hex");
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+  let inviteError: { message: string } | null;
+  try {
+    ({ error: inviteError } = await admin.rpc("create_registration_invite", {
+      p_email: parsed.data.email,
+      p_token_hash: createHash("sha256").update(token).digest("hex"),
+      p_created_by: actor.id,
+      p_expires_at: expiresAt,
+    }));
+  } catch {
+    return { error: "invite-create" };
+  }
+  if (inviteError) {
+    return { error: inviteError.message.toLowerCase().includes("already exists") ? "account-exists" : "invite-create" };
+  }
+
+  let createdUser;
+  try {
+    const result = await admin.auth.admin.createUser({
+      email: parsed.data.email,
+      password: parsed.data.password,
+      email_confirm: true,
+      user_metadata: { display_name: parsed.data.displayName, registration_token: token },
+    });
+    if (result.error || !result.data.user) {
+      return { error: result.error?.code === "email_exists" ? "account-exists" : "account-create" };
+    }
+    createdUser = result.data.user;
+  } catch {
+    return { error: "service" };
+  }
+
+  let roleAssignmentFailed = false;
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase.from("user_roles")
+      .update({ role: parsed.data.role }).eq("user_id", createdUser.id);
+    roleAssignmentFailed = Boolean(error);
+  } catch {
+    roleAssignmentFailed = true;
+  }
+  if (roleAssignmentFailed) {
+    try {
+      const { error } = await admin.auth.admin.deleteUser(createdUser.id);
+      return { error: error ? "role-assignment-partial" : "role-assignment" };
+    } catch {
+      return { error: "role-assignment-partial" };
+    }
+  }
+
+  await auditLog("ADMIN_USER_CREATED", { target_user_id: createdUser.id, role: parsed.data.role });
+  revalidatePath("/admin/users");
+  return { created: true, email: parsed.data.email, role: parsed.data.role };
+}
 
 const roles = ["ADMIN", "MODERATOR", "DELEGATE", "TEACHER", "STUDENT"] as const;
 export async function updateUserAdminAction(userId: string, formData: FormData): Promise<never> {

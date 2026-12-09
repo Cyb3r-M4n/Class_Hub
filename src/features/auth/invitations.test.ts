@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acceptInvitationSchema, buildInvitationUrl, createInvitationSchema, getInvitationToken } from "@/features/auth/invitations";
+import { acceptInvitationSchema, buildInvitationUrl, createAdminUserSchema, createInvitationSchema, getInvitationToken } from "@/features/auth/invitations";
 
 const token = "a".repeat(64);
 
@@ -16,6 +16,13 @@ describe("private account invitations", () => {
     expect(acceptInvitationSchema.safeParse({ ...valid, token: "wrong" }).success).toBe(false);
     expect(acceptInvitationSchema.safeParse({ ...valid, password: "short" }).success).toBe(false);
     expect(acceptInvitationSchema.safeParse({ ...valid, displayName: " " }).success).toBe(false);
+  });
+
+  it("validates administrator-created accounts and their selected role", () => {
+    const user = { email: " Member@Example.com ", displayName: "Member", password: "a-secure-password", role: "TEACHER" };
+    expect(createAdminUserSchema.parse(user)).toMatchObject({ email: "member@example.com", role: "TEACHER" });
+    expect(createAdminUserSchema.safeParse({ ...user, role: "ROOT" }).success).toBe(false);
+    expect(createAdminUserSchema.safeParse({ ...user, password: "short" }).success).toBe(false);
   });
 
   it("puts the bearer token in the fragment, never in the request path or query", () => {

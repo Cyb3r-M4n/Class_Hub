@@ -1,8 +1,16 @@
 import { z } from "zod";
 
 const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(254));
+export const adminUserRoleSchema = z.enum(["ADMIN", "MODERATOR", "DELEGATE", "TEACHER", "STUDENT"]);
 
 export const createInvitationSchema = z.object({ email: emailSchema });
+
+export const createAdminUserSchema = z.object({
+  email: emailSchema,
+  displayName: z.string().trim().min(1).max(80),
+  password: z.string().min(12).max(128),
+  role: adminUserRoleSchema,
+});
 
 export const acceptInvitationSchema = z.object({
   email: emailSchema,

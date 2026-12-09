@@ -180,13 +180,13 @@ export default async function AdminPage({
 
         {!adminClient ? (
           <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-            Les suppressions nécessitent <code>SUPABASE_SERVICE_ROLE_KEY</code> dans <code>.env.local</code> et dans Vercel. Garde cette clé côté serveur, sans préfixe <code>NEXT_PUBLIC_</code>, puis redémarre l’application.
+            Les suppressions nécessitent la clé serveur Supabase dans l’environnement. L’intégration Vercel actuelle utilise <code>SUPABASE_SECRET_KEY</code>; les projets avec les anciennes clés peuvent utiliser <code>SUPABASE_SERVICE_ROLE_KEY</code>. Garde cette clé côté serveur et redéploie après modification.
           </p>
         ) : dataLoadFailed ? (
           <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
             Impossible de charger toutes les données à supprimer.
             {failedTables.length > 0 && <span className="mt-2 block">Tables en erreur : <code>{failedTables.join(", ")}</code>.</span>}
-            <span className="mt-2 block">Vérifie que <code>SUPABASE_SERVICE_ROLE_KEY</code> sur Vercel correspond au projet Supabase utilisé par l’application et que les migrations sont appliquées.</span>
+            <span className="mt-2 block">Vérifie que la clé serveur Vercel correspond au projet Supabase utilisé par l’application et que les migrations sont appliquées.</span>
           </p>
         ) : (
           <div className="grid gap-5 lg:grid-cols-2">

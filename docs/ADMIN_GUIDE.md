@@ -15,7 +15,9 @@ L’inscription publique est désactivée dans `supabase/config.toml`; `auth.adm
 
 La page `/admin` permet de supprimer des comptes, promotions, matières, documents, annonces, préoccupations, projets, événements, catégories, discussions et réponses du forum, signalements et anciennes invitations. Chaque suppression demande confirmation; les opérations sont consignées dans `audit_logs`, qui n’est pas supprimable depuis l’interface.
 
-La suppression d’un compte retire aussi ses données liées et ses fichiers Storage. L’administrateur connecté et le dernier administrateur actif sont protégés. La fonctionnalité requiert `SUPABASE_SERVICE_ROLE_KEY` dans l’environnement serveur local et dans Vercel; ne jamais exposer cette clé au client.
+Depuis **Administration → Utilisateurs**, un administrateur peut créer directement un compte en renseignant le nom, l’adresse e-mail, un mot de passe initial et le rôle. Le mot de passe doit contenir au moins 12 caractères. L’adresse doit être unique; le compte est actif et confirmé dès sa création. Transmettre le mot de passe au titulaire par un canal sûr.
+
+La suppression d’un compte retire aussi ses données liées et ses fichiers Storage. L’administrateur connecté et le dernier administrateur actif sont protégés. La fonctionnalité requiert la clé serveur Supabase (`SUPABASE_SECRET_KEY`, ou l’ancienne `SUPABASE_SERVICE_ROLE_KEY`) dans l’environnement serveur local et dans Vercel; ne jamais exposer cette clé au client.
 
 - Créer le premier administrateur via une procédure d’amorçage serveur documentée, non exposée dans l’inscription publique; retirer ensuite toute clé temporaire.
 - Attribuer le minimum de rôles requis et consigner l’acteur, la cible, l’action et l’horodatage.

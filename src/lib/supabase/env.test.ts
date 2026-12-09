@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { getPublicSiteUrl, getSupabaseAdminConfigIssue } from "@/lib/supabase/env";
 
-const keys = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SERVICE_ROLE_KEY", "NEXT_PUBLIC_SITE_URL", "VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_URL"] as const;
+const keys = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY", "NEXT_PUBLIC_SITE_URL", "VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_URL"] as const;
 const original = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
 
 function clearEnv() {
@@ -24,7 +24,18 @@ describe("Supabase server environment", () => {
     expect(getSupabaseAdminConfigIssue()).toBe("supabase-publishable-key");
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "public-test-key";
     expect(getSupabaseAdminConfigIssue()).toBe("service-role-key");
-    process.env.SUPABASE_SERVICE_ROLE_KEY = "server-test-key";
+    process.env.SUPABASE_SECRET_KEY = "secret-test-key";
+    expect(getSupabaseAdminConfigIssue()).toBeNull();
+    delete process.env.SUPABASE_SECRET_KEY;
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "legacy-server-test-key";
+    expect(getSupabaseAdminConfigIssue()).toBeNull();
+  });
+
+  it("accepts the variable names provided by the Supabase Vercel integration", () => {
+    clearEnv();
+    process.env.SUPABASE_URL = "https://example.supabase.co";
+    process.env.SUPABASE_PUBLISHABLE_KEY = "public-test-key";
+    process.env.SUPABASE_SECRET_KEY = "secret-test-key";
     expect(getSupabaseAdminConfigIssue()).toBeNull();
   });
 
