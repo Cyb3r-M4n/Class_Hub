@@ -127,6 +127,24 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .dashboard-help-card h2 { margin-top: 5px; color: var(--brand-strong); font-size: 14px; font-weight: 750; letter-spacing: -.02em; }
 .dashboard-help-card > p:not(.dashboard-section-kicker) { margin-top: 7px; color: #778496; font-size: 11px; line-height: 1.65; }
 .dashboard-help-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; color: #a94c37; font-size: 11px; font-weight: 750; }
+.announcement-card { position: relative; display: flex; align-items: flex-start; gap: 15px; overflow: hidden; border: 1px solid #e4e8ed; border-left-width: 4px; border-radius: 18px; padding: 22px; box-shadow: 0 6px 20px rgba(23,40,63,.035); transition: transform .16s, box-shadow .16s; }
+.announcement-card:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(23,40,63,.09); }
+.announcement-card-urgent { border-color: #fecaca; border-left-color: #dc2626; background: linear-gradient(110deg,#fff1f2 0%,#fff 66%); }
+.announcement-card-admin { border-color: #c7d2fe; border-left-color: #4f46e5; background: linear-gradient(110deg,#eef2ff 0%,#fff 66%); }
+.announcement-card-course { border-color: #bae6fd; border-left-color: #0284c7; background: linear-gradient(110deg,#f0f9ff 0%,#fff 66%); }
+.announcement-card-general { border-color: #bbf7d0; border-left-color: #16a34a; background: linear-gradient(110deg,#f0fdf4 0%,#fff 66%); }
+.announcement-card.is-pinned { box-shadow: 0 0 0 2px rgba(24,56,90,.1), 0 8px 24px rgba(23,40,63,.06); }
+.announcement-level-icon { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; border-radius: 13px; }
+.level-icon-urgent { background: #fee2e2; color: #b91c1c; }
+.level-icon-admin { background: #e0e7ff; color: #4338ca; }
+.level-icon-course { background: #e0f2fe; color: #0369a1; }
+.level-icon-general { background: #dcfce7; color: #15803d; }
+.announcement-level-badge, .announcement-pinned-badge { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 5px 9px; font-size: 10px; font-weight: 800; }
+.level-badge-urgent { background: #fee2e2; color: #991b1b; }
+.level-badge-admin { background: #e0e7ff; color: #3730a3; }
+.level-badge-course { background: #e0f2fe; color: #075985; }
+.level-badge-general { background: #dcfce7; color: #166534; }
+.announcement-pinned-badge { background: #18385a; color: white; }
 
 .home-page { overflow: hidden; min-height: 100vh; padding: 24px clamp(20px, 5vw, 80px) 28px; }
 .home-topbar { display: flex; max-width: 1280px; min-height: 62px; align-items: center; justify-content: space-between; margin: 0 auto; }
@@ -203,6 +221,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .workspace-page > header:not(.workspace-header) { min-height: 0; margin: 18px 15px 22px; padding: 17px; border-radius: 17px; }
   .dashboard-hero { align-items: stretch; flex-direction: column; }
   .dashboard-hero-actions { align-items: stretch; }
+  .announcement-card { gap: 11px; padding: 17px; }
+  .announcement-level-icon { width: 36px; height: 36px; border-radius: 11px; }
   .home-page { padding: 14px 17px 22px; }
   .home-hero { grid-template-columns: 1fr; gap: 36px; margin: 48px auto 56px; }
   .home-title { font-size: clamp(3.2rem, 15vw, 5.5rem); }

@@ -23,47 +23,9 @@ export interface ZipValidationResult {
 }
 
 export function validateZipFileName(fileName: string): { valid: boolean; error?: string } {
-  if (!fileName.endsWith('.zip')) {
+  if (!/\.zip$/i.test(fileName)) {
     return { valid: false, error: "Le fichier doit avoir l'extension .zip" };
   }
-
-  const baseName = fileName.replace(/\.zip$/i, '');
-  const parts = baseName.split('_');
-
-  if (parts.length !== 5) {
-    return {
-      valid: false,
-      error: "Format invalide. Attendu: TYPE_MATIERE_NIVEAU_CHAPITRE_DESCRIPTION.zip",
-    };
-  }
-
-  const [type, matiere, niveau, chapitre, description] = parts;
-
-  const validTypes = [
-    'COURS', 'TD', 'TP', 'EXAMEN', 'CORRIGE', 'SUPPORT', 'PROJET', 'RAPPORT',
-  ];
-
-  if (!validTypes.includes(type)) {
-    return {
-      valid: false,
-      error: `Type invalide '${type}'. Types autorisés: ${validTypes.join(', ')}`,
-    };
-  }
-
-  const codeRegex = /^[A-Z0-9]+$/;
-  if (!codeRegex.test(matiere)) {
-    return { valid: false, error: "La matière doit contenir uniquement des lettres majuscules et chiffres" };
-  }
-  if (!codeRegex.test(niveau)) {
-    return { valid: false, error: "Le niveau doit contenir uniquement des lettres majuscules et chiffres" };
-  }
-  if (!/^CH\d+$/.test(chapitre)) {
-    return { valid: false, error: "Le chapitre doit être au format CHXX (ex: CH01)" };
-  }
-  if (!/^[A-Z0-9]+$/.test(description)) {
-    return { valid: false, error: "La description doit contenir uniquement des lettres majuscules et chiffres" };
-  }
-
   return { valid: true };
 }
 
@@ -75,28 +37,6 @@ export function validateZipSize(file: File): { valid: boolean; error?: string } 
     };
   }
   return { valid: true };
-}
-
-export function generateZipFileName(
-  type: string,
-  matiere: string,
-  niveau: string,
-  chapitre: string,
-  description: string
-): string {
-  const normalize = (value: string) => {
-    const normalized = value
-      .normalize('NFKD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toUpperCase()
-      .replace(/-/g, '')
-      .replace(/[^A-Z0-9]+/g, '_')
-      .replace(/^_+|_+$/g, '')
-      .slice(0, 20);
-    return normalized.replace(/_+$/g, '');
-  };
-
-  return `${normalize(type)}_${normalize(matiere)}_${normalize(niveau)}_${normalize(chapitre)}_${normalize(description)}.zip`;
 }
 
 export function isForbiddenExtension(fileName: string): boolean {

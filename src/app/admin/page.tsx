@@ -36,6 +36,7 @@ export default async function AdminPage({
   let sections: DeleteSection[] = [];
   let dataLoadFailed = false;
   let failedTables: string[] = [];
+  let adminDataIssue: "privileges" | "api-key" | "schema" | "unknown" = "unknown";
   if (adminClient) {
     const [usersResult, rolesResult, promotionsResult, subjectsResult, documentsResult, announcementsResult,
       concernsResult, projectsResult, eventsResult, categoriesResult, topicsResult, repliesResult, reportsResult, invitesResult] = await Promise.all([
@@ -67,6 +68,17 @@ export default async function AdminPage({
       return table;
     });
     dataLoadFailed = failedTables.length > 0;
+    if (dataLoadFailed) {
+      const errors = queryResults.flatMap(([, result]) => result.error ? [result.error] : []);
+      const messages = errors.map((error) => `${error.code} ${error.message}`.toLowerCase());
+      adminDataIssue = messages.some((message) => message.includes("42501") || message.includes("permission denied") || message.includes("insufficient privilege"))
+        ? "privileges"
+        : messages.some((message) => message.includes("invalid api key") || message.includes("jwt"))
+          ? "api-key"
+          : messages.some((message) => message.includes("42p01") || message.includes("pgrst205") || message.includes("relation") && message.includes("does not exist"))
+            ? "schema"
+            : "unknown";
+    }
 
     const users = usersResult.data ?? [];
     const roles = new Map((rolesResult.data ?? []).map((item) => [item.user_id, item.role]));
@@ -186,7 +198,10 @@ export default async function AdminPage({
           <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
             Impossible de charger toutes les données à supprimer.
             {failedTables.length > 0 && <span className="mt-2 block">Tables en erreur : <code>{failedTables.join(", ")}</code>.</span>}
-            <span className="mt-2 block">Vérifie que la clé serveur Vercel correspond au projet Supabase utilisé par l’application et que les migrations sont appliquées.</span>
+            {adminDataIssue === "privileges" ? <span className="mt-2 block">La clé serveur est reconnue, mais il lui manque des privilèges SQL sur les tables de ClassHub. Vérifie que la migration <code>202612090002_service_role_table_privileges.sql</code> est appliquée.</span> :
+             adminDataIssue === "api-key" ? <span className="mt-2 block">La clé serveur est refusée. Vérifie que <code>SUPABASE_SECRET_KEY</code> (ou <code>SUPABASE_SERVICE_ROLE_KEY</code>) et l’URL publique pointent vers le même projet Supabase, puis redéploie.</span> :
+             adminDataIssue === "schema" ? <span className="mt-2 block">Des tables attendues sont absentes. Vérifie que toutes les migrations Supabase du dépôt sont appliquées.</span> :
+             <span className="mt-2 block">Vérifie les journaux serveur du déploiement pour le code Supabase exact, puis confirme les privilèges SQL et les migrations.</span>}
           </p>
         ) : (
           <div className="grid gap-5 lg:grid-cols-2">

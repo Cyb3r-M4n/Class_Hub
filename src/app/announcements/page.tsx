@@ -4,6 +4,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { DeleteAnnouncementButton } from "@/features/announcements/delete-announcement-button";
 import { canAccessRole } from "@/lib/permissions";
 import { WorkspaceHeader } from "@/components/workspace-header";
+import { AlertTriangle, BookOpen, ClipboardList, Megaphone, Pin } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,12 @@ export default async function AnnouncementsPage() {
   ]);
 
   const annonces = annoncesResult.data ?? [];
+  const priority: Record<string, number> = { URGENTE: 0, ADMINISTRATIVE: 1, PEDAGOGIQUE: 2, GENERALE: 3 };
+  const orderedAnnouncements = [...annonces].sort((a, b) =>
+    (priority[a.categorie] ?? 4) - (priority[b.categorie] ?? 4)
+    || Number(b.est_epingle) - Number(a.est_epingle)
+    || new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  );
 
   const peutPublier = canAccessRole(user.role, "TEACHER");
 
@@ -46,47 +53,39 @@ export default async function AnnouncementsPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            {annonces.map((a) => (
-              <div
-                key={a.id}
-                className={`rounded-xl border border-[#e1e8f0] bg-white p-6 shadow-sm ${a.est_epingle ? "ring-2 ring-blue-700" : ""}`}
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2 mb-2">
-                      {a.est_epingle && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-100 text-blue-700 text-xs font-medium">
-                          Épinglé
-                        </span>
-                      )}
-                      <span className="text-xs px-2 py-0.5 rounded bg-[#17365d]/10 text-[#17365d]">
-                        {a.categorie}
-                      </span>
-                    </div>
-                    <h3 className="text-lg font-bold text-[#142b4a]">{a.titre}</h3>
-                    <p className="mt-2 text-sm leading-6 text-[#5e7189]">{a.contenu}</p>
-                    <p className="mt-3 text-xs text-[#718198]">
-                      Par un membre •{" "}
-                      {new Date(a.created_at).toLocaleDateString("fr-FR")}
-                    </p>
+            {orderedAnnouncements.map((a) => {
+              const level = announcementLevels[a.categorie as keyof typeof announcementLevels] ?? announcementLevels.GENERALE;
+              const LevelIcon = level.icon;
+              return <article key={a.id} className={`announcement-card ${level.card}${a.est_epingle ? " is-pinned" : ""}`}>
+                <span className={`announcement-level-icon ${level.iconStyle}`} aria-hidden="true"><LevelIcon size={19} /></span>
+                <div className="min-w-0 flex-1">
+                  <div className="mb-3 flex flex-wrap items-center gap-2">
+                    <span className={`announcement-level-badge ${level.badgeStyle}`}><LevelIcon size={12} aria-hidden="true" />{level.label}</span>
+                    {a.est_epingle && <span className="announcement-pinned-badge"><Pin size={11} aria-hidden="true" /> À la une</span>}
+                    <time className="ml-auto text-xs text-[#7d8998]" dateTime={a.created_at}>{new Date(a.created_at).toLocaleDateString("fr-FR", { dateStyle: "medium" })}</time>
                   </div>
-                  {a.auteur_id === user.id || canAccessRole(user.role, "MODERATOR") ? (
-                    <div className="flex gap-2">
-                      <Link
-                        href={`/announcements/${a.id}/edit`}
-                        className="text-sm text-blue-700 hover:underline"
-                      >
-                        Modifier
-                      </Link>
-                      <DeleteAnnouncementButton id={a.id} />
-                    </div>
-                  ) : null}
+                  <h2 className="text-lg font-bold leading-snug text-[#142b4a]">{a.titre}</h2>
+                  {a.categorie === "URGENTE" && <p className="mt-1 text-xs font-semibold text-rose-700">Information prioritaire</p>}
+                  <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[#53647a]">{a.contenu}</p>
                 </div>
-              </div>
-            ))}
+                {a.auteur_id === user.id || canAccessRole(user.role, "MODERATOR") ? (
+                  <div className="flex shrink-0 gap-3">
+                    <Link href={`/announcements/${a.id}/edit`} className="text-xs font-semibold text-blue-700 hover:underline">Modifier</Link>
+                    <DeleteAnnouncementButton id={a.id} />
+                  </div>
+                ) : null}
+              </article>;
+            })}
           </div>
         )}
       </section>
     </main>
   );
 }
+
+const announcementLevels = {
+  URGENTE: { label: "Urgente", icon: AlertTriangle, card: "announcement-card-urgent", iconStyle: "level-icon-urgent", badgeStyle: "level-badge-urgent" },
+  ADMINISTRATIVE: { label: "Administrative", icon: ClipboardList, card: "announcement-card-admin", iconStyle: "level-icon-admin", badgeStyle: "level-badge-admin" },
+  PEDAGOGIQUE: { label: "Pédagogique", icon: BookOpen, card: "announcement-card-course", iconStyle: "level-icon-course", badgeStyle: "level-badge-course" },
+  GENERALE: { label: "Générale", icon: Megaphone, card: "announcement-card-general", iconStyle: "level-icon-general", badgeStyle: "level-badge-general" },
+} as const;

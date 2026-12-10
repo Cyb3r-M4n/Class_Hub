@@ -1,6 +1,6 @@
 begin;
 
-select plan(20);
+select plan(21);
 
 insert into public.promotions (id, nom, code, niveau)
 values ('30000000-0000-4000-8000-000000000001', 'Test Promotion', 'TESTPROMO', 'L1');
@@ -113,6 +113,14 @@ select lives_ok(
 select lives_ok(
   $$ insert into public.promotions (nom, code, niveau) values ('Admin Promotion', 'ADMINPROMO', 'L2') $$,
   'admin can create a promotion'
+);
+
+reset role;
+set local role service_role;
+select set_config('request.jwt.claim.role', 'service_role', true);
+select lives_ok(
+  $$ select id from public.profiles $$,
+  'server admin key has table grants in addition to bypassing RLS'
 );
 
 reset role;
