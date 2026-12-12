@@ -73,7 +73,7 @@ export default async function NotificationsPage({
   if (notificationsResult.error) console.error("Could not load notifications.", notificationsResult.error);
   if (unreadCountResult.error) console.error("Could not load the unread notification count.", unreadCountResult.error);
 
-  const unreadCount = unreadCountResult.count ?? 0;
+  const unreadCount = unreadCountResult.error ? null : unreadCountResult.count ?? 0;
   const loadError = notificationsResult.error || unreadCountResult.error;
   const notifications = notificationsResult.data;
 
@@ -86,10 +86,14 @@ export default async function NotificationsPage({
             <p className="dashboard-section-kicker">Votre espace</p>
             <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#102844]">Notifications</h1>
             <p className="mt-2 text-sm text-[#6b788a]">
-              {unreadCount ? `${unreadCount} notification${unreadCount > 1 ? "s" : ""} non lue${unreadCount > 1 ? "s" : ""}` : "Vous êtes à jour."}
+              {unreadCount === null
+                ? "Nombre de notifications indisponible."
+                : unreadCount
+                  ? `${unreadCount} notification${unreadCount > 1 ? "s" : ""} non lue${unreadCount > 1 ? "s" : ""}`
+                  : "Vous êtes à jour."}
             </p>
           </div>
-          {unreadCount > 0 && (
+          {unreadCount !== null && unreadCount > 0 && (
             <form action={markAllNotificationsReadAction}>
               <button type="submit" className="inline-flex items-center gap-2 rounded-xl border border-[#d7e1ed] bg-white px-4 py-2.5 text-sm font-semibold text-[#314967] hover:bg-[#f5f6f4]">
                 <CheckCheck size={16} aria-hidden="true" /> Tout marquer comme lu
@@ -107,9 +111,10 @@ export default async function NotificationsPage({
         )}
 
         {loadError ? (
-          <p role="alert" className="rounded-2xl border border-red-100 bg-red-50 p-6 text-sm text-red-800">
-            Impossible de charger les notifications. Réessayez plus tard.
-          </p>
+          <div role="alert" className="rounded-2xl border border-red-100 bg-red-50 p-6 text-sm leading-6 text-red-800">
+            <p>Impossible de charger les notifications. Vérifiez la connexion Supabase et que la migration <code>202612120001_notifications_and_push.sql</code> est appliquée au projet de production.</p>
+            <p className="mt-2">L’erreur détaillée est enregistrée dans les journaux serveur.</p>
+          </div>
         ) : (notifications ?? []).length ? (
           <ul className="space-y-3">
             {notifications!.map((notification) => (

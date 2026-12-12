@@ -140,7 +140,9 @@ export function PushNotificationSettings() {
         ) : null}
       </div>
       {status === "unconfigured" && (
-        <p className="mt-3 text-sm text-amber-800">Les notifications push doivent d’abord être configurées par l’administrateur du site.</p>
+        <p className="mt-3 text-sm text-amber-800">
+          La clé publique <code>NEXT_PUBLIC_VAPID_PUBLIC_KEY</code> manque dans le build de production. L’administrateur doit l’ajouter aux variables Vercel de Production puis redéployer.
+        </p>
       )}
       {status === "unsupported" && (
         <p className="mt-3 text-sm text-[#6b788a]">Ce navigateur ne prend pas en charge les notifications push.</p>
