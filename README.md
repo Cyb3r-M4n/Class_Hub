@@ -64,6 +64,15 @@ npm run test      # Tests unitaires (vitest)
 npm run build     # Build de production
 ```
 
+## Accès mobile (PWA)
+
+ClassHub peut être installé depuis un navigateur mobile après déploiement sur un domaine HTTPS :
+
+- **iPhone/iPad :** ouvrir ClassHub dans Safari, toucher **Partager**, puis **Sur l’écran d’accueil**.
+- **Android :** ouvrir ClassHub dans Chrome, puis choisir **Installer l’application** ou **Ajouter à l’écran d’accueil**.
+
+La PWA ouvre le site en plein écran, mais nécessite une connexion Internet : les pages et données privées ne sont pas mises en cache hors ligne. Une PWA n’est pas un APK Android et ne constitue pas une application publiée sur l’App Store.
+
 ## Structure du projet
 
 ```
