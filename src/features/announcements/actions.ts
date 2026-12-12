@@ -6,6 +6,7 @@ import { getCurrentClassHubUser } from "@/lib/auth/current-user";
 import { announcementSchema } from "@/lib/validations";
 import { auditLog } from "@/lib/security/audit-log";
 import { canAccessRole } from "@/lib/permissions";
+import { publishAnnouncementNotification } from "@/lib/notifications/service";
 
 export async function createAnnouncementAction(formData: FormData): Promise<never> {
   const user = await getCurrentClassHubUser();
@@ -41,6 +42,12 @@ export async function createAnnouncementAction(formData: FormData): Promise<neve
 
   if (error) {
     redirect("/announcements?error=database-error");
+  }
+
+  try {
+    await publishAnnouncementNotification(titre, user.id);
+  } catch (notificationError) {
+    console.error("Could not notify users about the new announcement.", notificationError);
   }
 
   await auditLog("ANNOUNCEMENT_CREATED", { titre, categorie });

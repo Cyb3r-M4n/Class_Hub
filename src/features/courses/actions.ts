@@ -10,6 +10,7 @@ import { auditLog } from "@/lib/security/audit-log";
 import { inspectZipArchive } from "@/lib/security/zip-inspection";
 import { z } from "zod";
 import { canAccessRole } from "@/lib/permissions";
+import { publishNotifications } from "@/lib/notifications/service";
 
 const uploadMetadataSchema = z.object({
   subjectId: z.string().uuid(),
@@ -108,7 +109,7 @@ export async function moderateDocumentAction(documentId: string, decision: "VALI
 
   const supabase = await createSupabaseServerClient();
   const { data: document, error } = await supabase
-    .from("documents").select("fichier_url, statut_validation, fichier_nom, uploader_id").eq("id", documentId).maybeSingle();
+    .from("documents").select("fichier_url, statut_validation, fichier_nom, uploader_id, titre").eq("id", documentId).maybeSingle();
   if (error || !document) redirect("/admin/documents?error=not-found");
   if (document.statut_validation !== "PENDING") redirect("/admin/documents?error=already-reviewed");
 
@@ -128,6 +129,22 @@ export async function moderateDocumentAction(documentId: string, decision: "VALI
     try { await removeFromQuarantine(document.fichier_url); } catch { /* La ligne est quand même marquée rejetée. */ }
     const { error: updateError } = await supabase.from("documents").update({ statut_validation: "REJECTED" }).eq("id", documentId);
     if (updateError) redirect("/admin/documents?error=database-error");
+  }
+
+  try {
+    await publishNotifications([{
+      userId: document.uploader_id,
+      type: "DOCUMENT",
+      title: decision === "VALIDATED"
+        ? `Document validé : ${document.titre.slice(0, 165)}`
+        : `Document refusé : ${document.titre.slice(0, 165)}`,
+      body: decision === "VALIDATED"
+        ? "Votre document est maintenant disponible dans la bibliothèque."
+        : "Votre document n’a pas été accepté. Consultez les consignes puis réessayez.",
+      href: "/courses",
+    }]);
+  } catch (notificationError) {
+    console.error("Could not notify the document uploader about moderation.", notificationError);
   }
 
   await auditLog("DOCUMENT_MODERATED", { document_id: documentId, decision });

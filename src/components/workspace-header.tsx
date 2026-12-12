@@ -3,6 +3,8 @@ import { BookOpen, CalendarDays, ClipboardList, FileText, LayoutDashboard, LogOu
 import { signOutAction } from "@/features/auth/actions";
 import { ROLE_LABELS } from "@/lib/permissions";
 import type { AppRole, ClassHubUser } from "@/types/auth";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { NotificationBell } from "@/components/notification-bell";
 
 const links: { label: string; href: string; icon: typeof LayoutDashboard; roles?: AppRole[] }[] = [
   { label: "Aperçu", href: "/dashboard", icon: LayoutDashboard },
@@ -16,7 +18,15 @@ const links: { label: string; href: string; icon: typeof LayoutDashboard; roles?
   { label: "Administration", href: "/admin", roles: ["ADMIN"], icon: Users },
 ];
 
-export function WorkspaceHeader({ user, active }: { user: Pick<ClassHubUser, "displayName" | "role">; active?: string }) {
+export async function WorkspaceHeader({ user, active }: { user: Pick<ClassHubUser, "id" | "displayName" | "role">; active?: string }) {
+  const supabase = await createSupabaseServerClient();
+  const { count, error } = await supabase
+    .from("notifications")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .eq("lu", false);
+  if (error) console.error("Could not load the unread notification count.", error);
+
   const initials = user.displayName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
   const visibleLinks = links.filter((item) => !item.roles || item.roles.includes(user.role));
 
@@ -27,6 +37,7 @@ export function WorkspaceHeader({ user, active }: { user: Pick<ClassHubUser, "di
           <span className="workspace-brand-mark">C<span>H</span></span>
           <span>classhub<span className="workspace-brand-period">.</span></span>
         </Link>
+        <NotificationBell unreadCount={error ? null : count ?? 0} />
         <div className="workspace-account">
           <span className="workspace-avatar" aria-hidden="true">{initials || "C"}</span>
           <span className="workspace-account-copy"><strong>{user.displayName}</strong><small>{ROLE_LABELS[user.role]}</small></span>

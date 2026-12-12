@@ -6,6 +6,7 @@ import { getCurrentClassHubUser } from "@/lib/auth/current-user";
 import { projectSchema } from "@/lib/validations";
 import { auditLog } from "@/lib/security/audit-log";
 import { canAccessRole } from "@/lib/permissions";
+import { publishNotifications } from "@/lib/notifications/service";
 
 export async function createProjectAction(formData: FormData): Promise<never> {
   const user = await getCurrentClassHubUser();
@@ -48,8 +49,35 @@ export async function moderateProjectAction(projectId: string, decision: "APPROV
   const user = await getCurrentClassHubUser();
   if (!user || !canAccessRole(user.role, "MODERATOR")) redirect("/dashboard?error=forbidden");
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.from("projects").update({ statut_moderation: decision }).eq("id", projectId).eq("statut_moderation", "PENDING");
+  const { data: project, error: fetchError } = await supabase
+    .from("projects")
+    .select("createur_id, titre")
+    .eq("id", projectId)
+    .eq("statut_moderation", "PENDING")
+    .maybeSingle();
+  if (fetchError || !project) redirect("/admin/moderation?error=project-not-found");
+  const { data: moderatedProject, error } = await supabase
+    .from("projects")
+    .update({ statut_moderation: decision })
+    .eq("id", projectId)
+    .eq("statut_moderation", "PENDING")
+    .select("id")
+    .maybeSingle();
   if (error) redirect("/admin/moderation?error=moderation-failed");
+  if (!moderatedProject) redirect("/admin/moderation?error=project-not-found");
+  if (decision === "APPROVED") {
+    try {
+      await publishNotifications([{
+        userId: project.createur_id,
+        type: "PROJECT_APPROVED",
+        title: `Projet approuvé : ${project.titre.slice(0, 160)}`,
+        body: "Votre projet est maintenant visible dans ClassHub.",
+        href: "/projects",
+      }]);
+    } catch (notificationError) {
+      console.error("Could not notify the project author about approval.", notificationError);
+    }
+  }
   await auditLog("PROJECT_MODERATED", { project_id: projectId, decision });
   redirect("/admin/moderation?success=project-reviewed");
 }

@@ -47,6 +47,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .workspace-brand-mark { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 12px 12px 12px 4px; background: var(--brand); color: white; font-size: 13px; letter-spacing: -.08em; box-shadow: 0 5px 12px rgba(16, 40, 68, .16); }
 .workspace-brand-mark span { color: #ffb39f; }
 .workspace-brand-period { color: var(--accent); }
+.notification-bell { position: relative; display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--brand); transition: border-color .18s, background .18s; }
+.notification-bell:hover { border-color: #efb8aa; background: #fff8f5; }
+.notification-bell-count { position: absolute; top: -6px; right: -6px; display: grid; min-width: 19px; height: 19px; place-items: center; border: 2px solid #fafbf9; border-radius: 999px; background: var(--accent); padding: 0 4px; color: white; font-size: 9px; font-weight: 800; line-height: 1; }
 .workspace-account { display: flex; align-items: center; gap: 10px; }
 .workspace-avatar { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid #f2c1b3; border-radius: 50%; background: var(--accent-wash); color: #a44431; font-size: 12px; font-weight: 800; }
 .workspace-account-copy { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
@@ -213,7 +216,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 @media (max-width: 760px) {
   .workspace-header { padding: 0 15px; }
-  .workspace-header-top { min-height: 64px; }
+  .workspace-header-top { min-height: 64px; gap: 10px; }
   .workspace-account-copy { display: none; }
   .workspace-signout { margin-left: 0; padding: 9px; }
   .workspace-signout span { display: none; }

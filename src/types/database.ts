@@ -37,6 +37,16 @@ export interface Database {
         Insert: { id?: string; subject_id: string; uploader_id: string; titre: string; type_document: DocumentType; fichier_nom: string; fichier_url: string; taille_octets: number; statut_validation?: ValidationStatus; created_at?: string; updated_at?: string };
         Update: { id?: string; subject_id?: string; uploader_id?: string; titre?: string; type_document?: DocumentType; fichier_nom?: string; fichier_url?: string; taille_octets?: number; statut_validation?: ValidationStatus; updated_at?: string };
       };
+      notifications: {
+        Row: { id: string; user_id: string; type: NotificationType; titre: string; contenu: string; lu: boolean; href: string; created_at: string };
+        Insert: { id?: string; user_id: string; type: NotificationType; titre: string; contenu: string; lu?: boolean; href?: string; created_at?: string };
+        Update: { lu?: boolean };
+      };
+      push_subscriptions: {
+        Row: { id: string; user_id: string; endpoint: string; p256dh: string; auth: string; created_at: string; updated_at: string };
+        Insert: { id?: string; user_id: string; endpoint: string; p256dh: string; auth: string; created_at?: string; updated_at?: string };
+        Update: { user_id?: string; endpoint?: string; p256dh?: string; auth?: string; updated_at?: string };
+      };
     };
   };
 }

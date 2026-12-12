@@ -45,6 +45,7 @@ cp .env.example .env.local
 # 8. supabase/migrations/202612090002_service_role_table_privileges.sql
 # 9. supabase/migrations/202612110001_audit_log_insert_policy.sql
 # 10. supabase/migrations/202612110002_forum_solution_transaction.sql
+# 11. supabase/migrations/202612120001_notifications_and_push.sql
 
 # Amorcer le premier administrateur
 # (voir docs/ADMIN_GUIDE.md)
@@ -72,6 +73,14 @@ ClassHub peut être installé depuis un navigateur mobile après déploiement su
 - **Android :** ouvrir ClassHub dans Chrome, puis choisir **Installer l’application** ou **Ajouter à l’écran d’accueil**.
 
 La PWA ouvre le site en plein écran, mais nécessite une connexion Internet : les pages et données privées ne sont pas mises en cache hors ligne. Une PWA n’est pas un APK Android et ne constitue pas une application publiée sur l’App Store.
+
+Les notifications internes sont accessibles depuis la cloche du menu et affichent le nombre de messages non lus. Pour activer les alertes push, appliquez aussi la migration `supabase/migrations/202612120001_notifications_and_push.sql`, installez les variables VAPID dans l’environnement de déploiement, puis reconstruisez l’application :
+
+```sh
+npm.cmd exec -- web-push generate-vapid-keys
+```
+
+Copiez la clé publique dans `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, la clé privée dans `VAPID_PRIVATE_KEY` (serveur uniquement) et définissez `VAPID_SUBJECT` avec une adresse de contact valide. Les notifications push sont envoyées pour les annonces, les réponses au forum, les décisions sur les documents et l’approbation des projets. L’utilisateur doit donner son accord sur chaque appareil ; sur iPhone/iPad, ClassHub doit être ajouté à l’écran d’accueil (iOS 16.4 ou plus récent).
 
 ## Structure du projet
 

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getCurrentClassHubUser } from "@/lib/auth/current-user";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { auditLog } from "@/lib/security/audit-log";
+import { publishNotifications } from "@/lib/notifications/service";
 
 const topicSchema = z.object({ titre: z.string().trim().min(4).max(200), categorieId: z.string().uuid() });
 const replySchema = z.object({ contenu: z.string().trim().min(1).max(5000) });
@@ -33,11 +34,24 @@ export async function createForumReplyAction(topicId: string, formData: FormData
   const parsed = replySchema.safeParse({ contenu: formText(formData, "contenu") });
   if (!parsed.success) redirect(`/forum/${topicId}?error=invalid-input`);
   const supabase = await createSupabaseServerClient();
-  const { data: topic } = await supabase.from("forum_topics").select("est_verrouille").eq("id", topicId).maybeSingle();
+  const { data: topic } = await supabase.from("forum_topics").select("est_verrouille, auteur_id, titre").eq("id", topicId).maybeSingle();
   if (!topic) redirect("/forum?error=not-found");
   if (topic.est_verrouille) redirect(`/forum/${topicId}?error=locked`);
   const { error } = await supabase.from("forum_replies").insert({ topic_id: topicId, auteur_id: user.id, contenu: parsed.data.contenu });
   if (error) redirect(`/forum/${topicId}?error=reply-failed`);
+  if (topic.auteur_id !== user.id) {
+    try {
+      await publishNotifications([{
+        userId: topic.auteur_id,
+        type: "FORUM_REPLY",
+        title: `Nouvelle réponse : ${topic.titre.slice(0, 165)}`,
+        body: "Quelqu’un a répondu à votre discussion.",
+        href: `/forum/${topicId}`,
+      }]);
+    } catch (notificationError) {
+      console.error("Could not notify the topic author about a new reply.", notificationError);
+    }
+  }
   await auditLog("FORUM_REPLY_CREATED", { topic_id: topicId });
   redirect(`/forum/${topicId}#reponses`);
 }

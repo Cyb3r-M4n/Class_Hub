@@ -22,7 +22,21 @@ const nextConfig: NextConfig = {
     useTypeScriptCli: false,
   },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      {
+        source: "/sw.js",
+        headers: [
+          ...securityHeaders.filter(({ key }) => key !== "Content-Security-Policy"),
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          {
+            key: "Content-Security-Policy",
+            value: "default-src 'self'; base-uri 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'",
+          },
+        ],
+      },
+    ];
   },
 };
 
