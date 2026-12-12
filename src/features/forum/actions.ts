@@ -52,3 +52,21 @@ export async function reportForumTopicAction(topicId: string, formData: FormData
   if (error) redirect(`/forum/${topicId}?error=report-failed`);
   redirect(`/forum/${topicId}?success=reported`);
 }
+
+export async function markForumReplyAsSolutionAction(topicId: string, replyId: string): Promise<never> {
+  const user = await getCurrentClassHubUser();
+  if (!user) redirect("/connexion?error=unauthorized");
+  if (!/^[0-9a-f-]{36}$/i.test(topicId) || !/^[0-9a-f-]{36}$/i.test(replyId)) {
+    redirect("/forum?error=invalid-input");
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("mark_forum_reply_solution", {
+    p_topic_id: topicId,
+    p_reply_id: replyId,
+  });
+  if (error) redirect(`/forum/${topicId}?error=solution-failed`);
+
+  await auditLog("FORUM_SOLUTION_MARKED", { topic_id: topicId, reply_id: replyId });
+  redirect(`/forum/${topicId}?success=solution-marked`);
+}

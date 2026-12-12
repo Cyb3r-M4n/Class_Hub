@@ -57,3 +57,45 @@ export async function createEventAction(formData: FormData): Promise<never> {
 
   redirect("/events?success=created");
 }
+
+export async function registerForEventAction(eventId: string): Promise<never> {
+  const user = await getCurrentClassHubUser();
+  if (!user) redirect("/connexion?error=unauthorized");
+  if (!/^[0-9a-f-]{36}$/i.test(eventId)) redirect("/events?error=invalid-input");
+
+  const supabase = await createSupabaseServerClient();
+  const { data: event } = await supabase
+    .from("events")
+    .select("id, inscription_requise, date_debut")
+    .eq("id", eventId)
+    .maybeSingle();
+  if (!event) redirect("/events?error=not-found");
+  if (!event.inscription_requise) redirect("/events?error=registration-not-required");
+  if (new Date(event.date_debut).getTime() <= Date.now()) redirect("/events?error=event-passed");
+
+  const { error } = await supabase.from("event_registrations").insert({
+    event_id: eventId,
+    user_id: user.id,
+  });
+  if (error) redirect("/events?error=registration-failed");
+
+  await auditLog("EVENT_REGISTERED", { event_id: eventId });
+  redirect("/events?success=registered");
+}
+
+export async function cancelEventRegistrationAction(eventId: string): Promise<never> {
+  const user = await getCurrentClassHubUser();
+  if (!user) redirect("/connexion?error=unauthorized");
+  if (!/^[0-9a-f-]{36}$/i.test(eventId)) redirect("/events?error=invalid-input");
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase
+    .from("event_registrations")
+    .delete()
+    .eq("event_id", eventId)
+    .eq("user_id", user.id);
+  if (error) redirect("/events?error=cancellation-failed");
+
+  await auditLog("EVENT_REGISTRATION_CANCELLED", { event_id: eventId });
+  redirect("/events?success=registration-cancelled");
+}

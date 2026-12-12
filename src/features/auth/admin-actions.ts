@@ -55,7 +55,7 @@ export async function createAdminUserAction(
       email: parsed.data.email,
       password: parsed.data.password,
       email_confirm: true,
-      user_metadata: { display_name: parsed.data.displayName, registration_token: token },
+      user_metadata: { display_name: parsed.data.displayName, registration_token_hash: createHash("sha256").update(token).digest("hex") },
     });
     if (result.error || !result.data.user) {
       return { error: result.error?.code === "email_exists" ? "account-exists" : "account-create" };

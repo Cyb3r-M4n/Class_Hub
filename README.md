@@ -38,6 +38,13 @@ cp .env.example .env.local
 # 1. supabase/migrations/202611230001_auth_profiles_roles.sql
 # 2. supabase/migrations/202611230002_business_tables.sql
 # 3. supabase/migrations/202611230003_access_and_moderation_fixes.sql
+# 4. supabase/migrations/202612080001_role_hierarchy.sql
+# 5. supabase/migrations/202612080002_open_email_signup.sql
+# 6. supabase/migrations/202612080003_private_invite_registration.sql
+# 7. supabase/migrations/202612090001_admin_subject_creation.sql
+# 8. supabase/migrations/202612090002_service_role_table_privileges.sql
+# 9. supabase/migrations/202612110001_audit_log_insert_policy.sql
+# 10. supabase/migrations/202612110002_forum_solution_transaction.sql
 
 # Amorcer le premier administrateur
 # (voir docs/ADMIN_GUIDE.md)

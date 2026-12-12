@@ -26,7 +26,51 @@ export function validateZipFileName(fileName: string): { valid: boolean; error?:
   if (!/\.zip$/i.test(fileName)) {
     return { valid: false, error: "Le fichier doit avoir l'extension .zip" };
   }
+
+  const match = /^([A-Z0-9]+)_([A-Z0-9]+)_([A-Z0-9]+)_([A-Z0-9]+)_([A-Z0-9][A-Z0-9_]*)\.zip$/i.exec(fileName);
+  if (!match) {
+    return {
+      valid: false,
+      error: "Format attendu : TYPE_MATIERE_NIVEAU_CHAPITRE_DESCRIPTION.zip",
+    };
+  }
+
+  const [, type, matiere, niveau, chapitre, description] = match;
+  const allowedTypes = ["COURS", "TD", "TP", "EXAMEN", "CORRIGE", "SUPPORT", "PROJET", "RAPPORT"];
+
+  const normalizedType = (type ?? "").toUpperCase();
+  if (!allowedTypes.includes(normalizedType) ||
+      !/^[A-Z0-9]+$/i.test(matiere ?? "") ||
+      !/^[A-Z0-9]+$/i.test(niveau ?? "") ||
+      !/^[A-Z0-9]+$/i.test(chapitre ?? "") ||
+      !/^[A-Z0-9][A-Z0-9_]*$/i.test(description ?? "")) {
+    return {
+      valid: false,
+      error: "Format invalide. Utilisez uniquement des lettres majuscules, chiffres et tirets bas.",
+    };
+  }
+
   return { valid: true };
+}
+
+export function generateZipFileName(
+  type: string,
+  matiere: string,
+  niveau: string,
+  chapitre: string,
+  description: string,
+): string {
+  const normalize = (value: string) =>
+    value
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/-/g, "")
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .replace(/_+/g, "_");
+
+  return `${normalize(type)}_${normalize(matiere)}_${normalize(niveau)}_${normalize(chapitre)}_${normalize(description)}.zip`;
 }
 
 export function validateZipSize(file: File): { valid: boolean; error?: string } {
