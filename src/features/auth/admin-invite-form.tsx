@@ -6,14 +6,22 @@ import { createInvitationAdminAction } from "@/features/auth/actions";
 export function AdminInviteForm() {
   const [state, formAction, pending] = useActionState(createInvitationAdminAction, null);
   const [copied, setCopied] = useState(false);
+  const [copyFeedback, setCopyFeedback] = useState("");
 
   async function copyLink() {
     if (!state?.link) return;
     try {
+      if (!navigator.clipboard?.writeText) {
+        setCopied(false);
+        setCopyFeedback("La copie automatique n’est pas disponible. Sélectionne le lien pour le copier manuellement.");
+        return;
+      }
       await navigator.clipboard.writeText(state.link);
       setCopied(true);
+      setCopyFeedback("");
     } catch {
       setCopied(false);
+      setCopyFeedback("La copie automatique a échoué. Sélectionne le lien pour le copier manuellement.");
     }
   }
 
@@ -37,6 +45,7 @@ export function AdminInviteForm() {
             <input aria-label="Lien d’invitation privé" className="min-w-0 flex-1 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-xs text-[#142b4a]" readOnly value={state.link} onFocus={(event) => event.currentTarget.select()} />
             <button className="rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm font-semibold text-emerald-900 hover:bg-emerald-100" type="button" onClick={copyLink}>{copied ? "Copié" : "Copier le lien"}</button>
           </div>
+          {copyFeedback && <p className="mt-2 text-xs text-emerald-900" role="status">{copyFeedback}</p>}
           <p className="mt-2 text-xs text-emerald-800">Ce lien donne accès à la création du compte. Il n’est affiché qu’à cette étape; conserve-le dans un canal privé.</p>
         </div>
       )}

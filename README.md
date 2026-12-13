@@ -75,6 +75,10 @@ ClassHub peut être installé depuis un navigateur mobile après déploiement su
 
 La PWA ouvre le site en plein écran, mais nécessite une connexion Internet : les pages et données privées ne sont pas mises en cache hors ligne. Une PWA n’est pas un APK Android et ne constitue pas une application publiée sur l’App Store.
 
+## Compatibilité des navigateurs
+
+La compilation cible les deux versions les plus récentes de Chrome (ordinateur et Android), Edge, Firefox, Safari et Safari sur iOS. Les API optionnelles sont utilisées avec détection ou message de repli; les fonctions principales restent utilisables si un navigateur ne propose pas les badges d’icône, le presse-papiers ou les notifications push.
+
 Les notifications internes sont accessibles depuis la cloche du menu et affichent le nombre de messages non lus. Pour activer les alertes push, appliquez aussi la migration `supabase/migrations/202612120001_notifications_and_push.sql`, installez les variables VAPID dans l’environnement de déploiement, puis reconstruisez l’application :
 
 ```sh

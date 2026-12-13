@@ -8,6 +8,10 @@
 - Tests de parcours navigateur pour connexion, bibliothèque, préoccupations, forum, projets et administration à mesure de leur livraison.
 - Tests d’upload sur archives valides, trop volumineuses, mal nommées, corrompues, chiffrées, traversées, imbriquées et dépassements de décompression.
 
+## Vérification multi-navigateurs
+
+Avant une mise en production, effectuer les parcours essentiels dans les deux dernières versions de Chrome (ordinateur et Android), Edge, Firefox, Safari et Safari sur iOS : connexion, tableau de bord, navigation, formulaires et cloche de notifications. Vérifier l’absence d’erreurs dans la console et le chargement à des largeurs mobile et ordinateur. Les badges d’icône, le presse-papiers et les notifications push doivent aussi être vérifiés avec leurs solutions de repli; les notifications push sur iPhone/iPad demandent iOS 16.4 ou plus récent et l’installation à l’écran d’accueil.
+
 ## Barrières minimales avant production
 
 `npm run lint`, `npm run typecheck`, tests unitaires/intégration et `npm run build`. Tester les refus d’accès en base, pas seulement l’absence de bouton. Vérifier mobile, clavier, labels, focus, contrastes et erreurs de formulaire.

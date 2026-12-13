@@ -9,7 +9,9 @@ export function NotificationBell({ unreadCount }: { unreadCount: number | null }
     const result = unreadCount
       ? navigator.setAppBadge?.(unreadCount)
       : navigator.clearAppBadge?.();
-    void result.catch((error: unknown) => console.error("Could not update the app icon badge.", error));
+    if (result) {
+      void result.catch((error: unknown) => console.error("Could not update the app icon badge.", error));
+    }
   }, [unreadCount]);
 
   const countLabel = unreadCount === null ? null : unreadCount > 99 ? "99+" : String(unreadCount);
