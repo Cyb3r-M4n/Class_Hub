@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { HolidaySnowfall } from "@/components/holiday-effects";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -29,7 +30,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr">
-      <body className="holiday-theme">{children}</body>
+      <body className="holiday-theme">
+        <HolidaySnowfall />
+        <div className="holiday-content">{children}</div>
+      </body>
     </html>
   );
 }

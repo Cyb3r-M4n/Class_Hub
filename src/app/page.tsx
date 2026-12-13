@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowDown, ArrowRight, BookOpen, CalendarDays, FileText, LockKeyhole, Megaphone, MessageCircle, Sparkles } from "lucide-react";
+import { HolidayGarland, HolidayTrees } from "@/components/holiday-effects";
 import { getCurrentClassHubUser } from "@/lib/auth/current-user";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export default async function HomePage() {
   return (
     <main className="home-page">
       <header className="home-topbar">
+        <HolidayGarland />
         <Link className="home-brand" href="/" aria-label="ClassHub, accueil">
           <span className="home-brand-mark">C<span>H</span></span><span>classhub<span style={{ color: "var(--accent)" }}>.</span></span>
         </Link>
@@ -41,7 +43,10 @@ export default async function HomePage() {
           <div className="home-preview-item"><span className="home-preview-icon"><BookOpen size={18} /></span><span className="home-preview-text"><strong>Bibliothèque pédagogique</strong><small>Les ressources classées par matière</small></span><ArrowRight className="home-preview-arrow" size={15} /></div>
           <div className="home-preview-item"><span className="home-preview-icon"><Megaphone size={18} /></span><span className="home-preview-text"><strong>Annonces de la promotion</strong><small>Les informations à ne pas manquer</small></span><ArrowRight className="home-preview-arrow" size={15} /></div>
           <div className="home-preview-item"><span className="home-preview-icon"><CalendarDays size={18} /></span><span className="home-preview-text"><strong>Vie étudiante</strong><small>Événements, projets et entraide</small></span><ArrowRight className="home-preview-arrow" size={15} /></div>
-          <div className="home-preview-footer">Un compte, des espaces simples à utiliser. Les contenus privés restent accessibles aux membres autorisés.</div>
+          <div className="home-preview-footer">
+            <span>Un compte, des espaces simples à utiliser. Les contenus privés restent accessibles aux membres autorisés.</span>
+            <HolidayTrees />
+          </div>
         </div>
       </section>
 
