@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Bell, BookOpen, CalendarDays, ClipboardList, FileText, MessageCircle, Pin, ShieldCheck, Users, FolderKanban, Megaphone } from "lucide-react";
+import { ArrowRight, Bell, BookOpen, CalendarDays, ClipboardList, FileText, MessageCircle, Pin, ShieldCheck, Users, FolderKanban, Megaphone, Sparkles } from "lucide-react";
 import { AuthAlert } from "@/features/auth/auth-card";
 import { authErrorMessage } from "@/features/auth/messages";
 import { requireClassHubUser } from "@/lib/auth/current-user";
@@ -65,7 +65,7 @@ export default async function DashboardPage({ searchParams }: {
 
           <header className="dashboard-hero">
             <div className="min-w-0">
-              <p className="dashboard-eyebrow">{roleLabels[user.role]} <span aria-hidden="true">·</span> Votre espace ClassHub</p>
+              <p className="dashboard-eyebrow"><Sparkles size={14} aria-hidden="true" /> {roleLabels[user.role]} <span aria-hidden="true">·</span> Votre espace ClassHub</p>
               <h1>Bonjour {firstName}</h1>
               <p>Tout ce qui compte pour votre promotion, organisé au même endroit.</p>
             </div>

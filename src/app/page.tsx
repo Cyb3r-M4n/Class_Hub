@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDown, ArrowRight, BookOpen, CalendarDays, FileText, LockKeyhole, Megaphone, MessageCircle } from "lucide-react";
+import { ArrowDown, ArrowRight, BookOpen, CalendarDays, FileText, LockKeyhole, Megaphone, MessageCircle, Sparkles } from "lucide-react";
 import { getCurrentClassHubUser } from "@/lib/auth/current-user";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +25,7 @@ export default async function HomePage() {
 
       <section className="home-hero">
         <div>
-          <p className="home-kicker"><span className="home-kicker-dot" /> L’espace de ta promotion</p>
+          <p className="home-kicker"><Sparkles className="home-kicker-sparkle" size={14} aria-hidden="true" /> Joyeuses fêtes de fin d’année</p>
           <h1 className="home-title">On avance mieux <em>ensemble.</em></h1>
           <p className="home-intro">Cours, annonces, entraide et projets : retrouve l’essentiel de ta vie académique dans un seul espace, pensé pour ta promotion.</p>
           <div className="home-actions">

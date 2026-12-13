@@ -43,27 +43,29 @@ export async function WorkspaceHeader({ user, active }: { user: Pick<ClassHubUse
   const mobileMoreIsSelected = mobileMoreLinks.some(({ href }) => isSelected(href));
 
   return (
-    <header className="workspace-header">
-      <div className="workspace-header-top">
-        <Link href="/dashboard" className="workspace-brand" aria-label="ClassHub, tableau de bord">
-          <span className="workspace-brand-mark">C<span>H</span></span>
-          <span>classhub<span className="workspace-brand-period">.</span></span>
-        </Link>
-        <NotificationBell unreadCount={error ? null : count ?? 0} />
-        <div className="workspace-account">
-          <span className="workspace-avatar" aria-hidden="true">{initials || "C"}</span>
-          <span className="workspace-account-copy"><strong>{user.displayName}</strong><small>{ROLE_LABELS[user.role]}</small></span>
-          <form action={signOutAction}>
-            <button className="workspace-signout" type="submit" aria-label="Se déconnecter" title="Se déconnecter"><LogOut size={17} /><span>Quitter</span></button>
-          </form>
+    <>
+      <header className="workspace-header">
+        <div className="workspace-header-top">
+          <Link href="/dashboard" className="workspace-brand" aria-label="ClassHub, tableau de bord">
+            <span className="workspace-brand-mark">C<span>H</span></span>
+            <span>classhub<span className="workspace-brand-period">.</span></span>
+          </Link>
+          <NotificationBell unreadCount={error ? null : count ?? 0} />
+          <div className="workspace-account">
+            <span className="workspace-avatar" aria-hidden="true">{initials || "C"}</span>
+            <span className="workspace-account-copy"><strong>{user.displayName}</strong><small>{ROLE_LABELS[user.role]}</small></span>
+            <form action={signOutAction}>
+              <button className="workspace-signout" type="submit" aria-label="Se déconnecter" title="Se déconnecter"><LogOut size={17} /><span>Quitter</span></button>
+            </form>
+          </div>
         </div>
-      </div>
-      <nav className="workspace-nav" aria-label="Navigation principale">
-        {visibleLinks.map(({ href, icon: Icon, label }) => {
-          const selected = isSelected(href);
-          return <Link key={href} href={href} aria-current={selected ? "page" : undefined} className={`workspace-nav-link${selected ? " is-active" : ""}`}><Icon size={16} aria-hidden="true" /><span>{label}</span></Link>;
-        })}
-      </nav>
+        <nav className="workspace-nav" aria-label="Navigation principale">
+          {visibleLinks.map(({ href, icon: Icon, label }) => {
+            const selected = isSelected(href);
+            return <Link key={href} href={href} aria-current={selected ? "page" : undefined} className={`workspace-nav-link${selected ? " is-active" : ""}`}><Icon size={16} aria-hidden="true" /><span>{label}</span></Link>;
+          })}
+        </nav>
+      </header>
       <nav className="mobile-workspace-nav" aria-label="Navigation mobile">
         {mobilePrimaryLinks.map(({ href, icon: Icon }) => {
           const selected = isSelected(href);
@@ -99,6 +101,6 @@ export async function WorkspaceHeader({ user, active }: { user: Pick<ClassHubUse
           </details>
         )}
       </nav>
-    </header>
+    </>
   );
 }

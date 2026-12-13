@@ -10,7 +10,7 @@
 
 ## Vérification multi-navigateurs
 
-Avant une mise en production, effectuer les parcours essentiels dans les deux dernières versions de Chrome (ordinateur et Android), Edge, Firefox, Safari et Safari sur iOS : connexion, tableau de bord, navigation, formulaires et cloche de notifications. Vérifier l’absence d’erreurs dans la console et le chargement à 320, 390, 768 px et sur ordinateur. Sur mobile, vérifier que la navigation fixe ne masque pas le contenu, que le menu « Plus » est utilisable au clavier et que les cartes de la bibliothèque exposent le titre, le type, la matière, la date et le téléchargement. Les badges d’icône, le presse-papiers et les notifications push doivent aussi être vérifiés avec leurs solutions de repli; les notifications push sur iPhone/iPad demandent iOS 16.4 ou plus récent et l’installation à l’écran d’accueil.
+Avant une mise en production, effectuer les parcours essentiels dans les deux dernières versions de Chrome (ordinateur et Android), Edge, Firefox, Safari et Safari sur iOS : connexion, tableau de bord, navigation, formulaires et cloche de notifications. Vérifier l’absence d’erreurs dans la console et le chargement à 320, 390, 768 px et sur ordinateur. Sur mobile, vérifier que la navigation fixe ne masque pas le contenu, que « Plus » ouvre un menu visible au-dessus de la barre, que ses liens sont activables au toucher et au clavier, et que les cartes de la bibliothèque exposent le titre, le type, la matière, la date et le téléchargement. Les badges d’icône, le presse-papiers et les notifications push doivent aussi être vérifiés avec leurs solutions de repli; les notifications push sur iPhone/iPad demandent iOS 16.4 ou plus récent et l’installation à l’écran d’accueil.
 
 ## Barrières minimales avant production
 

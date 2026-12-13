@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#f5f6f4",
-    theme_color: "#18385a",
+    background_color: "#f7f7f0",
+    theme_color: "#20543f",
     icons: [
       {
         src: "/icons/classhub-icon-192.png",
