@@ -112,13 +112,12 @@ export async function publishNotifications(notifications: NotificationDraft[]) {
   );
 }
 
-export async function publishAnnouncementNotification(title: string, authorId: string) {
+export async function publishAnnouncementNotification(title: string) {
   const admin = createSupabaseAdminClient();
   const { data: profiles, error } = await admin
     .from("profiles")
     .select("id")
-    .eq("status", "ACTIVE")
-    .neq("id", authorId);
+    .eq("status", "ACTIVE");
   if (error) throw new Error(`Could not find active announcement recipients: ${error.message}`);
 
   await publishNotifications(

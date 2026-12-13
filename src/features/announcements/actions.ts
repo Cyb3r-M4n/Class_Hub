@@ -45,7 +45,7 @@ export async function createAnnouncementAction(formData: FormData): Promise<neve
   }
 
   try {
-    await publishAnnouncementNotification(titre, user.id);
+    await publishAnnouncementNotification(titre);
   } catch (notificationError) {
     console.error("Could not notify users about the new announcement.", notificationError);
   }
