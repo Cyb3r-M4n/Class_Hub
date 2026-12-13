@@ -46,6 +46,7 @@ cp .env.example .env.local
 # 9. supabase/migrations/202612110001_audit_log_insert_policy.sql
 # 10. supabase/migrations/202612110002_forum_solution_transaction.sql
 # 11. supabase/migrations/202612120001_notifications_and_push.sql
+# 12. supabase/migrations/202612130001_fix_push_subscription_key_constraints.sql
 
 # Amorcer le premier administrateur
 # (voir docs/ADMIN_GUIDE.md)

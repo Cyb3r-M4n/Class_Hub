@@ -73,8 +73,8 @@ export default async function NotificationsPage({
   if (notificationsResult.error) console.error("Could not load notifications.", notificationsResult.error);
   if (unreadCountResult.error) console.error("Could not load the unread notification count.", unreadCountResult.error);
 
-  const unreadCount = unreadCountResult.error ? null : unreadCountResult.count ?? 0;
   const loadError = notificationsResult.error || unreadCountResult.error;
+  const unreadCount = loadError ? null : unreadCountResult.count ?? 0;
   const notifications = notificationsResult.data;
 
   return (

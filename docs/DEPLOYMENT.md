@@ -15,9 +15,10 @@ Le script `build` utilise le bundler Webpack pris en charge par Next.js. Dans l�
 5. Configurer les URLs Auth, redirections et domaines; ajouter les variables Supabase dans les environnements Vercel Preview et Production.
    Les invitations privées et la page d’administration utilisent la clé serveur Supabase uniquement côté serveur. L’intégration Vercel actuelle la fournit sous `SUPABASE_SECRET_KEY`; le code accepte aussi `SUPABASE_SERVICE_ROLE_KEY` pour compatibilité avec les anciennes clés. Vérifier que les clés Supabase publiques et serveur pointent vers le même projet. Ne jamais exposer la clé serveur au navigateur. Après tout changement de variables sur Vercel, redéployer pour les appliquer aux fonctions serveur.
 6. Pour activer les notifications push, générer des clés avec `npm.cmd exec -- web-push generate-vapid-keys` depuis PowerShell; configurer `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (serveur uniquement) et `VAPID_SUBJECT`, puis reconstruire l’application. Ne jamais exposer la clé privée.
-7. Les ZIP sont envoyés directement du navigateur à Supabase puis inspectés dans une Server Action et soumis à approbation manuelle. Avant une ouverture publique, déplacer l’inspection vers un worker isolé et intégrer un antivirus.
-8. Exécuter tests et build sur le commit candidat.
-9. Déployer un preview, vérifier les parcours et politiques, puis demander validation avant production.
+7. Après `202612120001_notifications_and_push.sql`, appliquer aussi `202612130001_fix_push_subscription_key_constraints.sql` sur les bases ayant déjà reçu la première migration.
+8. Les ZIP sont envoyés directement du navigateur à Supabase puis inspectés dans une Server Action et soumis à approbation manuelle. Avant une ouverture publique, déplacer l’inspection vers un worker isolé et intégrer un antivirus.
+9. Exécuter tests et build sur le commit candidat.
+10. Déployer un preview, vérifier les parcours et politiques, puis demander validation avant production.
 
 ## Sauvegarde et restauration
 

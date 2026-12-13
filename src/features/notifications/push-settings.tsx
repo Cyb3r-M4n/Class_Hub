@@ -26,6 +26,31 @@ function decodeApplicationServerKey(value: string) {
   return Uint8Array.from(decoded, (character) => character.charCodeAt(0));
 }
 
+function subscriptionErrorMessage(code: string) {
+  switch (code) {
+    case "configuration":
+      return "La clé serveur Supabase manque dans Vercel : ajoutez SUPABASE_SECRET_KEY ou SUPABASE_SERVICE_ROLE_KEY pour Production.";
+    case "save-failed":
+      return "Supabase n’a pas enregistré l’abonnement. Vérifiez la migration notifications_and_push et les journaux Vercel.";
+    case "invalid-subscription":
+      return "Le navigateur a fourni un abonnement push invalide.";
+    case "unauthorized":
+      return "Votre session a expiré. Reconnectez-vous puis réessayez.";
+    default:
+      return "Impossible d’enregistrer l’abonnement push. Vérifiez les journaux Vercel.";
+  }
+}
+
+function pushErrorMessage(error: unknown) {
+  if (error instanceof DOMException && error.name === "InvalidAccessError") {
+    return "La clé publique VAPID de Production est invalide. Vérifiez qu’elle correspond à la clé privée configurée sur le serveur.";
+  }
+  if (error instanceof DOMException && error.name === "NotAllowedError") {
+    return "L’autorisation de notification a été refusée dans le navigateur.";
+  }
+  return "L’activation a échoué. Vérifiez la connexion puis réessayez.";
+}
+
 export function PushNotificationSettings() {
   const [status, setStatus] = useState<PushStatus>("checking");
   const [subscription, setSubscription] = useState<PushSubscription | null>(null);
@@ -48,7 +73,13 @@ export function PushNotificationSettings() {
         const currentSubscription = await registration.pushManager.getSubscription();
         if (currentSubscription) {
           const result = await savePushSubscriptionAction(getSubscriptionPayload(currentSubscription));
-          if (result.error) throw new Error(result.error);
+          if (result.error) {
+            if (active) {
+              setFeedback(subscriptionErrorMessage(result.error));
+              setStatus("error");
+            }
+            return;
+          }
         }
         if (!active) return;
         setSubscription(currentSubscription);
@@ -87,7 +118,9 @@ export function PushNotificationSettings() {
       const result = await savePushSubscriptionAction(getSubscriptionPayload(nextSubscription));
       if (result.error) {
         await nextSubscription.unsubscribe();
-        throw new Error(result.error);
+        setStatus("error");
+        setFeedback(subscriptionErrorMessage(result.error));
+        return;
       }
       setSubscription(nextSubscription);
       setStatus("subscribed");
@@ -95,7 +128,7 @@ export function PushNotificationSettings() {
     } catch (error) {
       console.error("Could not enable push notifications.", error);
       setStatus("error");
-      setFeedback("L’activation a échoué. Vérifiez la connexion puis réessayez.");
+      setFeedback(pushErrorMessage(error));
     }
   }
 

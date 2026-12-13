@@ -1,6 +1,6 @@
 # État de l’implémentation
 
-Dernière mise à jour : 7 décembre 2026.
+Dernière mise à jour : 13 décembre 2026.
 
 ## Parcours disponibles
 
@@ -16,16 +16,17 @@ Dernière mise à jour : 7 décembre 2026.
 
 La migration `202611230003_access_and_moderation_fixes.sql` corrige les politiques concernées et doit être appliquée après les migrations 001 et 002 sur chaque projet Supabase.
 
+Les notifications push nécessitent aussi `202612120001_notifications_and_push.sql`. Si cette migration a été appliquée avec les anciennes contraintes de clés, appliquer ensuite `202612130001_fix_push_subscription_key_constraints.sql`.
+
 ## Vérifications
 
-- `npm run build` : réussi dans l’environnement de développement.
-- `npm run lint` : réussi après correction des erreurs de lint.
-- `npm run typecheck` : la vérification du code applicatif passe; l’exécution locale complète reste bloquée par l’absence du paquet `vitest` dans `node_modules` (l’installation npm n’a pas abouti dans cet environnement).
-- Aucun déploiement ni test sur un projet Supabase réel n’a été effectué.
+- `npm test` : 9 fichiers de tests et 62 tests réussis.
+- `npm run lint`, `npm run typecheck` et `npm run build` : réussis après le nettoyage des dépendances inutilisées.
+- L’utilisateur confirme que le site est déployé et que les notifications push sont activées en production. Cet état n’a pas été vérifié directement sur Vercel ou Supabase depuis cet environnement.
 
-## Limites avant une mise en production
+## Points de suivi
 
 - Le ZIP passe directement du navigateur au bucket privé Supabase avec un jeton temporaire, ce qui évite la limite de payload des fonctions Vercel. La validation s’exécute ensuite dans une Server Action, avec limites de taille, nombre d’entrées, profondeur, CRC, chemin, méthodes de compression, ratio, chiffrement et extensions. Ce n’est pas un worker isolé et aucun antivirus n’est intégré; un administrateur doit encore approuver les soumissions.
 - Les buckets privés (`documents`, `quarantine`, `images`) doivent être créés dans Supabase. Les politiques Storage `documents` et `quarantine` sont installées par la migration 003; le bucket `images` n’est pas encore utilisé.
 - Le rate limiting distribué, les sauvegardes/restaurations et une CSP sans scripts inline restent à mettre en place avant l’ouverture publique.
-- Les rappels d’événements et les mises à jour de préoccupations ne génèrent pas encore de notifications. Les alertes push nécessitent la migration `202612120001_notifications_and_push.sql`, des clés VAPID et l’autorisation explicite de l’utilisateur.
+- Les rappels d’événements et les mises à jour de préoccupations ne génèrent pas encore de notifications. Les alertes push nécessitent des clés VAPID et l’autorisation explicite de l’utilisateur.

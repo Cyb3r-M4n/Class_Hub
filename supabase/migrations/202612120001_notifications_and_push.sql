@@ -14,8 +14,14 @@ create table public.push_subscriptions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
   endpoint text not null unique check (endpoint like 'https://%' and char_length(endpoint) <= 2048),
-  p256dh text not null check (p256dh ~ '^[A-Za-z0-9_-]{16,256}$'),
-  auth text not null check (auth ~ '^[A-Za-z0-9_-]{16,256}$'),
+  p256dh text not null check (
+    char_length(p256dh) between 16 and 256
+    and p256dh ~ '^[A-Za-z0-9_-]+$'
+  ),
+  auth text not null check (
+    char_length(auth) between 16 and 256
+    and auth ~ '^[A-Za-z0-9_-]+$'
+  ),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
