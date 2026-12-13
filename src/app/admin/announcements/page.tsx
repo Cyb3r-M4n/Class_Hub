@@ -19,7 +19,7 @@ export default async function AdminAnnouncementsPage() {
       <WorkspaceHeader user={user} active="/admin" />
       <header className="mx-auto flex max-w-6xl items-center justify-between border-b border-[#e1e8f0] pb-6 mb-8">
         <div>
-          <Link href="/admin" className="text-sm text-[#718198] hover:text-blue-700">
+          <Link href="/admin" className="text-sm text-[#536175] hover:text-blue-700">
             ← Retour à l&apos;administration
           </Link>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Annonces</h1>
@@ -31,16 +31,16 @@ export default async function AdminAnnouncementsPage() {
           <table className="w-full text-left">
             <thead>
               <tr className="border-b border-[#e1e8f0] bg-[#f6f8fb]">
-                <th className="px-4 py-3 text-sm font-semibold text-[#718198]">Titre</th>
-                <th className="px-4 py-3 text-sm font-semibold text-[#718198]">Catégorie</th>
-                <th className="px-4 py-3 text-sm font-semibold text-[#718198]">Auteur</th>
-                <th className="px-4 py-3 text-sm font-semibold text-[#718198]">Date</th>
+                <th className="px-4 py-3 text-sm font-semibold text-[#536175]">Titre</th>
+                <th className="px-4 py-3 text-sm font-semibold text-[#536175]">Catégorie</th>
+                <th className="px-4 py-3 text-sm font-semibold text-[#536175]">Auteur</th>
+                <th className="px-4 py-3 text-sm font-semibold text-[#536175]">Date</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#e1e8f0]">
               {(announcements ?? []).length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-4 py-8 text-center text-sm text-[#718198]">
+                  <td colSpan={4} className="px-4 py-8 text-center text-sm text-[#536175]">
                     Aucune annonce trouvée.
                   </td>
                 </tr>
@@ -50,7 +50,7 @@ export default async function AdminAnnouncementsPage() {
                     <td className="px-4 py-3 text-sm font-medium">{a.titre}</td>
                     <td className="px-4 py-3 text-sm">{a.categorie}</td>
                     <td className="px-4 py-3 text-sm">Membre</td>
-                    <td className="px-4 py-3 text-sm text-[#718198]">
+                    <td className="px-4 py-3 text-sm text-[#536175]">
                       {new Date(a.created_at).toLocaleDateString("fr-FR")}
                     </td>
                   </tr>

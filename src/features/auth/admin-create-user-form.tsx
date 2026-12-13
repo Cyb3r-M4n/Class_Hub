@@ -17,7 +17,7 @@ export function AdminCreateUserForm() {
   return (
     <section className="mb-8 rounded-xl border border-[#e1e8f0] bg-white p-5 shadow-sm">
       <h2 className="text-xl font-bold text-[#142b4a]">Créer un compte</h2>
-      <p className="mt-1 text-sm text-[#718198]">Crée un compte actif avec un mot de passe et le rôle choisi. Le mot de passe doit comporter au moins 12 caractères.</p>
+      <p className="mt-1 text-sm text-[#536175]">Crée un compte actif avec un mot de passe et le rôle choisi. Le mot de passe doit comporter au moins 12 caractères.</p>
       {state?.error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{createUserError(state.error)}</p>}
       {state?.created && <p role="status" className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">Le compte {state.email} a été créé avec le rôle {roleLabel(state.role)}.</p>}
       <form action={formAction} className="mt-4 grid gap-3 sm:grid-cols-2">

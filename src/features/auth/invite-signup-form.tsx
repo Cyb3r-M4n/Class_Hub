@@ -50,7 +50,7 @@ export function InviteSignupForm() {
         <input className={fieldClass} id="email" name="email" type="email" autoComplete="email" required maxLength={254} />
         <label className={`${labelClass} mt-4`} htmlFor="password">Choisir un mot de passe</label>
         <input className={fieldClass} id="password" name="password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} />
-        <p className="mt-3 text-xs text-[#718198]">Utilise l’adresse à laquelle le lien a été destiné. Le lien ne fonctionne qu’une fois et expire après 7 jours.</p>
+        <p className="mt-3 text-xs text-[#536175]">Utilise l’adresse à laquelle le lien a été destiné. Le lien ne fonctionne qu’une fois et expire après 7 jours.</p>
         <button className={submitClass} type="submit" disabled={pending}>{pending ? "Création du compte…" : "Créer mon compte"}</button>
       </form>
     </>

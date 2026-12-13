@@ -36,7 +36,7 @@ export default async function AnnouncementsPage() {
       <WorkspaceHeader user={user} active="/announcements" />
       <header className="mx-auto flex max-w-6xl items-center justify-between border-b border-[#e1e8f0] pb-6 mb-8">
         <div>
-          <Link href="/" className="text-sm text-[#718198] hover:text-blue-700">
+          <Link href="/" className="text-sm text-[#536175] hover:text-blue-700">
             ← Retour à l&apos;accueil
           </Link>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Annonces</h1>
@@ -49,7 +49,7 @@ export default async function AnnouncementsPage() {
       <section className="mx-auto max-w-6xl">
         {annonces.length === 0 ? (
           <div className="rounded-xl border border-[#e1e8f0] bg-white p-8 text-center">
-            <p className="text-sm text-[#718198]">Aucune annonce pour le moment.</p>
+            <p className="text-sm text-[#536175]">Aucune annonce pour le moment.</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -62,7 +62,7 @@ export default async function AnnouncementsPage() {
                   <div className="mb-3 flex flex-wrap items-center gap-2">
                     <span className={`announcement-level-badge ${level.badgeStyle}`}><LevelIcon size={12} aria-hidden="true" />{level.label}</span>
                     {a.est_epingle && <span className="announcement-pinned-badge"><Pin size={11} aria-hidden="true" /> À la une</span>}
-                    <time className="ml-auto text-xs text-[#7d8998]" dateTime={a.created_at}>{new Date(a.created_at).toLocaleDateString("fr-FR", { dateStyle: "medium" })}</time>
+                    <time className="ml-auto text-xs text-[#536175]" dateTime={a.created_at}>{new Date(a.created_at).toLocaleDateString("fr-FR", { dateStyle: "medium" })}</time>
                   </div>
                   <h2 className="text-lg font-bold leading-snug text-[#142b4a]">{a.titre}</h2>
                   {a.categorie === "URGENTE" && <p className="mt-1 text-xs font-semibold text-rose-700">Information prioritaire</p>}

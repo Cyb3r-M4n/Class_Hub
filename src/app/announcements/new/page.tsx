@@ -36,7 +36,7 @@ export default async function NewAnnouncementPage() {
       <WorkspaceHeader user={user} active="/announcements" />
       <header className="mx-auto flex max-w-6xl items-center justify-between border-b border-[#e1e8f0] pb-6 mb-8">
         <div>
-          <Link href="/announcements" className="text-sm text-[#718198] hover:text-blue-700">
+          <Link href="/announcements" className="text-sm text-[#536175] hover:text-blue-700">
             ← Retour aux annonces
           </Link>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Nouvelle annonce</h1>

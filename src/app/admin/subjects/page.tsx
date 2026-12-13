@@ -23,7 +23,7 @@ export default async function AdminSubjectsPage() {
       <WorkspaceHeader user={user} active="/admin" />
       <header className="mx-auto flex max-w-6xl items-center justify-between border-b border-[#e1e8f0] pb-6 mb-8">
         <div>
-          <Link href="/admin" className="text-sm text-[#718198] hover:text-blue-700">
+          <Link href="/admin" className="text-sm text-[#536175] hover:text-blue-700">
             ← Retour à l&apos;administration
           </Link>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Matières</h1>
@@ -38,21 +38,21 @@ export default async function AdminSubjectsPage() {
         ) : null}
         <div className="overflow-hidden rounded-2xl border border-[#e1e8f0] bg-white shadow-sm">
           <div className="border-b border-[#e1e8f0] px-5 py-4">
-            <h2 className="font-semibold text-[#142b4a]">Matières configurées <span className="ml-1 text-xs font-normal text-[#718198]">{subjects.length}</span></h2>
+            <h2 className="font-semibold text-[#142b4a]">Matières configurées <span className="ml-1 text-xs font-normal text-[#536175]">{subjects.length}</span></h2>
           </div>
           <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-left">
             <thead>
               <tr className="border-b border-[#e1e8f0] bg-[#f6f8fb]">
-                <th className="px-4 py-3 text-sm font-semibold text-[#718198]">Nom</th>
-                <th className="px-4 py-3 text-sm font-semibold text-[#718198]">Code</th>
-                <th className="px-4 py-3 text-sm font-semibold text-[#718198]">Promotion</th>
+                <th className="px-4 py-3 text-sm font-semibold text-[#536175]">Nom</th>
+                <th className="px-4 py-3 text-sm font-semibold text-[#536175]">Code</th>
+                <th className="px-4 py-3 text-sm font-semibold text-[#536175]">Promotion</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#e1e8f0]">
               {subjects.length === 0 ? (
                 <tr>
-                  <td colSpan={3} className="px-4 py-8 text-center text-sm text-[#718198]">
+                  <td colSpan={3} className="px-4 py-8 text-center text-sm text-[#536175]">
                     Aucune matière configurée.
                   </td>
                 </tr>

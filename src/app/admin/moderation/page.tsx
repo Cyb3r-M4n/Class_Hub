@@ -29,7 +29,7 @@ export default async function AdminModerationPage() {
       <WorkspaceHeader user={user} active="/admin/moderation" />
       <header className="mx-auto flex max-w-6xl items-center justify-between border-b border-[#e1e8f0] pb-6 mb-8">
         <div>
-          <Link href="/dashboard" className="text-sm text-[#718198] hover:text-blue-700">
+          <Link href="/dashboard" className="text-sm text-[#536175] hover:text-blue-700">
             ← Retour au tableau de bord
           </Link>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Modération</h1>
@@ -43,7 +43,7 @@ export default async function AdminModerationPage() {
             <h3 className="text-lg font-bold text-[#142b4a] mb-4">Signalements</h3>
             <div className="space-y-3">
               {(reports ?? []).length === 0 ? (
-                <p className="text-sm text-[#718198]">Aucun signalement en attente.</p>
+                <p className="text-sm text-[#536175]">Aucun signalement en attente.</p>
               ) : (
                 (reports ?? []).map((r) => (
                   <div key={r.id} className="flex items-start gap-3 p-3 rounded bg-[#f6f8fb]">
@@ -52,7 +52,7 @@ export default async function AdminModerationPage() {
                     </div>
                     <div>
                       <p className="text-sm font-medium">{r.raison}</p>
-                      <p className="text-xs text-[#718198]">{r.statut}</p>
+                      <p className="text-xs text-[#536175]">{r.statut}</p>
                     </div>
                   </div>
                 ))
@@ -64,7 +64,7 @@ export default async function AdminModerationPage() {
             <h3 className="text-lg font-bold text-[#142b4a] mb-4">Projets en attente de modération</h3>
             <div className="space-y-3">
               {(pendingProjects ?? []).length === 0 ? (
-                <p className="text-sm text-[#718198]">Aucun projet en attente.</p>
+                <p className="text-sm text-[#536175]">Aucun projet en attente.</p>
               ) : (
                 (pendingProjects ?? []).map((p) => (
                   <div key={p.id} className="flex items-start gap-3 p-3 rounded bg-[#f6f8fb]">
@@ -73,7 +73,7 @@ export default async function AdminModerationPage() {
                     </div>
                     <div>
                       <p className="text-sm font-medium">{p.titre}</p>
-                      <p className="text-xs text-[#718198]">{p.categorie}</p>
+                      <p className="text-xs text-[#536175]">{p.categorie}</p>
                     </div>
                     <div className="ml-auto flex gap-2">
                       <form action={moderateProjectAction.bind(null, p.id, "APPROVED")}><button className="text-xs font-medium text-emerald-700 hover:underline">Valider</button></form>

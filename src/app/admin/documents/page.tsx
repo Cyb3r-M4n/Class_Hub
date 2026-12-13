@@ -20,7 +20,7 @@ export default async function AdminDocumentsPage() {
       <WorkspaceHeader user={user} active="/admin/moderation" />
       <header className="mx-auto flex max-w-6xl items-center justify-between border-b border-[#e1e8f0] pb-6 mb-8">
         <div>
-          <Link href="/admin/moderation" className="text-sm text-[#718198] hover:text-blue-700">
+          <Link href="/admin/moderation" className="text-sm text-[#536175] hover:text-blue-700">
             ← Retour à la modération
           </Link>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Documents</h1>
@@ -32,17 +32,17 @@ export default async function AdminDocumentsPage() {
           <table className="w-full text-left">
             <thead>
               <tr className="border-b border-[#e1e8f0] bg-[#f6f8fb]">
-                <th className="px-4 py-3 text-sm font-semibold text-[#718198]">Titre</th>
-                <th className="px-4 py-3 text-sm font-semibold text-[#718198]">Type</th>
-                <th className="px-4 py-3 text-sm font-semibold text-[#718198]">Statut</th>
-                <th className="px-4 py-3 text-sm font-semibold text-[#718198]">Auteur</th>
-                <th className="px-4 py-3 text-sm font-semibold text-[#718198]">Décision</th>
+                <th className="px-4 py-3 text-sm font-semibold text-[#536175]">Titre</th>
+                <th className="px-4 py-3 text-sm font-semibold text-[#536175]">Type</th>
+                <th className="px-4 py-3 text-sm font-semibold text-[#536175]">Statut</th>
+                <th className="px-4 py-3 text-sm font-semibold text-[#536175]">Auteur</th>
+                <th className="px-4 py-3 text-sm font-semibold text-[#536175]">Décision</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#e1e8f0]">
               {(documents ?? []).length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-sm text-[#718198]">
+                  <td colSpan={5} className="px-4 py-8 text-center text-sm text-[#536175]">
                     Aucun document trouvé.
                   </td>
                 </tr>

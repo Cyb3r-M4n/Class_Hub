@@ -31,6 +31,6 @@ export function AuthAlert({ children, success = false }: { children: ReactNode; 
   );
 }
 
-export const fieldClass = "mt-1.5 w-full rounded-xl border border-[#d7e1ed] bg-white px-3.5 py-3 text-sm text-[#142b4a] placeholder:text-[#8998aa] focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100";
+export const fieldClass = "mt-1.5 w-full rounded-xl border border-[#d7e1ed] bg-white px-3.5 py-3 text-sm text-[#142b4a] placeholder:text-[#536175] focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100";
 export const labelClass = "block text-sm font-semibold text-[#314967]";
 export const submitClass = "mt-5 w-full rounded-xl bg-[#18385a] px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-[#102844] disabled:cursor-not-allowed disabled:opacity-60";

@@ -33,7 +33,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
       <WorkspaceHeader user={user} active="/admin" />
       <header className="mx-auto flex max-w-6xl items-center justify-between border-b border-[#e1e8f0] pb-6 mb-8">
         <div>
-          <Link href="/admin" className="text-sm text-[#718198] hover:text-blue-700">
+          <Link href="/admin" className="text-sm text-[#536175] hover:text-blue-700">
             ← Retour à l&apos;administration
           </Link>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Utilisateurs</h1>
@@ -50,17 +50,17 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
           <table className="w-full text-left">
             <thead>
               <tr className="border-b border-[#e1e8f0] bg-[#f6f8fb]">
-                <th className="px-4 py-3 text-sm font-semibold text-[#718198]">Nom</th>
-                <th className="px-4 py-3 text-sm font-semibold text-[#718198]">Rôle</th>
-                <th className="px-4 py-3 text-sm font-semibold text-[#718198]">Statut</th>
-                <th className="px-4 py-3 text-sm font-semibold text-[#718198]">Créé le</th>
-                <th className="px-4 py-3 text-sm font-semibold text-[#718198]">Action</th>
+                <th className="px-4 py-3 text-sm font-semibold text-[#536175]">Nom</th>
+                <th className="px-4 py-3 text-sm font-semibold text-[#536175]">Rôle</th>
+                <th className="px-4 py-3 text-sm font-semibold text-[#536175]">Statut</th>
+                <th className="px-4 py-3 text-sm font-semibold text-[#536175]">Créé le</th>
+                <th className="px-4 py-3 text-sm font-semibold text-[#536175]">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#e1e8f0]">
               {profiles.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-sm text-[#718198]">
+                  <td colSpan={5} className="px-4 py-8 text-center text-sm text-[#536175]">
                     Aucun utilisateur trouvé.
                   </td>
                 </tr>
@@ -86,7 +86,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
                           {p.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-sm text-[#718198]">
+                      <td className="px-4 py-3 text-sm text-[#536175]">
                         {new Date(p.created_at).toLocaleDateString("fr-FR")}
                       </td>
                       <td className="px-4 py-3 text-sm">
@@ -106,7 +106,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
         </div>
         {(page > 1 || hasNextPage) && <nav aria-label="Pagination des utilisateurs" className="mt-4 flex items-center justify-between">
           {page > 1 ? <Link href={`/admin/users?page=${page - 1}`} className="rounded-lg border border-[#d7e1ed] bg-white px-4 py-2 text-sm font-medium text-[#314967] hover:bg-[#f6f8fb]">← Précédent</Link> : <span />}
-          <span className="text-xs text-[#718198]">Page {page}</span>
+          <span className="text-xs text-[#536175]">Page {page}</span>
           {hasNextPage ? <Link href={`/admin/users?page=${page + 1}`} className="rounded-lg border border-[#d7e1ed] bg-white px-4 py-2 text-sm font-medium text-[#314967] hover:bg-[#f6f8fb]">Suivant →</Link> : <span />}
         </nav>}
       </section>

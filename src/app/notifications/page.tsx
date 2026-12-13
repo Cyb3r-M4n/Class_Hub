@@ -85,7 +85,7 @@ export default async function NotificationsPage({
           <div>
             <p className="dashboard-section-kicker">Votre espace</p>
             <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#102844]">Notifications</h1>
-            <p className="mt-2 text-sm text-[#6b788a]">
+            <p className="mt-2 text-sm text-[#536175]">
               {unreadCount === null
                 ? "Nombre de notifications indisponible."
                 : unreadCount
@@ -124,7 +124,7 @@ export default async function NotificationsPage({
                     type="submit"
                     className={`flex w-full items-start gap-4 rounded-2xl border p-5 text-left transition hover:border-[#cbd7df] hover:shadow-sm ${notification.lu ? "border-[#e4e8ed] bg-white" : "border-[#d7e1ed] bg-[#f7fafc]"}`}
                   >
-                    <span className={`mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-xl ${notification.lu ? "bg-[#f0f3f5] text-[#6b788a]" : "bg-[#fff0eb] text-[#ad523c]"}`}>
+                    <span className={`mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-xl ${notification.lu ? "bg-[#f0f3f5] text-[#536175]" : "bg-[#fff0eb] text-[#ad523c]"}`}>
                       <Bell size={18} aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -133,7 +133,7 @@ export default async function NotificationsPage({
                         {!notification.lu && <span className="h-2 w-2 rounded-full bg-[#ef765d]" aria-label="Non lue" />}
                       </span>
                       <span className="mt-1 block text-sm leading-6 text-[#536175]">{notification.contenu}</span>
-                      <span className="mt-2 block text-xs text-[#84909b]">
+                      <span className="mt-2 block text-xs text-[#536175]">
                         {getNotificationLabel(notification.type)} · {new Date(notification.created_at).toLocaleString("fr-FR")}
                       </span>
                     </span>
@@ -144,9 +144,9 @@ export default async function NotificationsPage({
           </ul>
         ) : (
           <div className="rounded-2xl border border-dashed border-[#d7e1ed] bg-white p-10 text-center">
-            <Bell className="mx-auto text-[#8b98a8]" size={28} aria-hidden="true" />
+            <Bell className="mx-auto text-[#718096]" size={28} aria-hidden="true" />
             <h2 className="mt-3 font-semibold text-[#314967]">Aucune notification pour le moment</h2>
-            <p className="mt-1 text-sm text-[#6b788a]">Les annonces et les activités qui vous concernent apparaîtront ici.</p>
+            <p className="mt-1 text-sm text-[#536175]">Les annonces et les activités qui vous concernent apparaîtront ici.</p>
           </div>
         )}
       </section>

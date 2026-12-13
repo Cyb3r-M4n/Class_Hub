@@ -16,7 +16,7 @@ export default async function NewProjectPage() {
       <WorkspaceHeader user={user} active="/projects" />
       <header className="mx-auto flex max-w-6xl items-center justify-between border-b border-[#e1e8f0] pb-6 mb-8">
         <div>
-          <Link href="/projects" className="text-sm text-[#718198] hover:text-blue-700">
+          <Link href="/projects" className="text-sm text-[#536175] hover:text-blue-700">
             ← Retour aux projets
           </Link>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Nouveau projet</h1>
@@ -26,7 +26,7 @@ export default async function NewProjectPage() {
       <section className="mx-auto max-w-2xl">
         <div className="rounded-xl border border-[#e1e8f0] bg-white p-6 shadow-sm">
           <h2 className="text-xl font-bold text-[#142b4a] mb-6">Publier un projet étudiant</h2>
-          <p className="text-sm text-[#718198] mb-6">
+          <p className="text-sm text-[#536175] mb-6">
             Votre projet sera examiné par l&apos;équipe de modération avant publication publique.
           </p>
           <form action={createProjectAction} className="space-y-4">

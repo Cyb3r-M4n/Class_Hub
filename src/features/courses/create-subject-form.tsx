@@ -14,9 +14,9 @@ export function CreateSubjectForm({ promotions }: { promotions: PromotionOption[
   return (
     <section className="mb-6 rounded-2xl border border-[#e1e8f0] bg-white p-5 shadow-sm sm:p-6">
       <div className="mb-5">
-        <p className="text-[10px] font-bold uppercase tracking-[.14em] text-[#8793a1]">Catalogue pédagogique</p>
+        <p className="text-[10px] font-bold uppercase tracking-[.14em] text-[#536175]">Catalogue pédagogique</p>
         <h2 className="mt-1 text-xl font-bold tracking-tight text-[#142b4a]">Ajouter une matière</h2>
-        <p className="mt-1 text-sm text-[#718198]">Associe-la à une promotion pour la rendre disponible lors du dépôt des documents.</p>
+        <p className="mt-1 text-sm text-[#536175]">Associe-la à une promotion pour la rendre disponible lors du dépôt des documents.</p>
       </div>
       {state?.error && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{subjectError(state.error)}</p>}
       {state?.created && <p role="status" className="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">La matière a été ajoutée au catalogue.</p>}

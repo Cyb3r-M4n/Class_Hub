@@ -19,7 +19,7 @@ export default async function NewEventPage() {
       <WorkspaceHeader user={user} active="/events" />
       <header className="mx-auto flex max-w-6xl items-center justify-between border-b border-[#e1e8f0] pb-6 mb-8">
         <div>
-          <Link href="/events" className="text-sm text-[#718198] hover:text-blue-700">
+          <Link href="/events" className="text-sm text-[#536175] hover:text-blue-700">
             ← Retour aux événements
           </Link>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Nouvel événement</h1>
@@ -29,7 +29,7 @@ export default async function NewEventPage() {
       <section className="mx-auto max-w-2xl">
         <div className="rounded-xl border border-[#e1e8f0] bg-white p-6 shadow-sm">
           <h2 className="text-xl font-bold text-[#142b4a] mb-6">Créer un événement</h2>
-          <p className="text-sm text-[#718198] mb-6">
+          <p className="text-sm text-[#536175] mb-6">
             Ajoutez un examen, une réunion, une présentation ou un atelier.
           </p>
           <form action={createEventAction} className="space-y-4">

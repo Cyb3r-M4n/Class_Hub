@@ -163,7 +163,7 @@ export default async function AdminPage({
       <WorkspaceHeader user={actor} active="/admin" />
       <header className="mx-auto mb-8 flex max-w-6xl items-center justify-between border-b border-[#e1e8f0] pb-6">
         <div>
-          <Link href="/dashboard" className="text-sm text-[#718198] hover:text-blue-700">← Retour au tableau de bord</Link>
+          <Link href="/dashboard" className="text-sm text-[#536175] hover:text-blue-700">← Retour au tableau de bord</Link>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Administration</h1>
         </div>
       </header>
@@ -184,7 +184,7 @@ export default async function AdminPage({
       <section className="mx-auto max-w-6xl">
         <div className="mb-5">
           <h2 className="text-xl font-bold text-[#142b4a]">Suppression des données</h2>
-          <p className="mt-1 text-sm text-[#718198]">Chaque suppression demande confirmation. Les journaux d’audit sont conservés.</p>
+          <p className="mt-1 text-sm text-[#536175]">Chaque suppression demande confirmation. Les journaux d’audit sont conservés.</p>
         </div>
 
         {params?.success && messages[params.success] && <p role="status" className="mb-5 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{messages[params.success]}</p>}
@@ -207,14 +207,14 @@ export default async function AdminPage({
           <div className="grid gap-5 lg:grid-cols-2">
             {sections.map((group) => (
               <section key={group.title} className="overflow-hidden rounded-xl border border-[#e1e8f0] bg-white shadow-sm">
-                <h3 className="border-b border-[#e1e8f0] bg-[#f6f8fb] px-4 py-3 font-semibold text-[#142b4a]">{group.title} <span className="text-sm font-normal text-[#718198]">({group.items.length})</span></h3>
-                {group.items.length === 0 ? <p className="px-4 py-5 text-sm text-[#718198]">Aucun élément.</p> : (
+                <h3 className="border-b border-[#e1e8f0] bg-[#f6f8fb] px-4 py-3 font-semibold text-[#142b4a]">{group.title} <span className="text-sm font-normal text-[#536175]">({group.items.length})</span></h3>
+                {group.items.length === 0 ? <p className="px-4 py-5 text-sm text-[#536175]">Aucun élément.</p> : (
                   <ul className="divide-y divide-[#e1e8f0]">
                     {group.items.map((item) => (
                       <li key={item.id} className="flex items-center justify-between gap-3 px-4 py-3">
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium text-[#142b4a]">{item.title}</p>
-                          <p className="truncate text-xs text-[#718198]">{item.detail}</p>
+                          <p className="truncate text-xs text-[#536175]">{item.detail}</p>
                           {item.disabled && <p className="text-xs text-amber-700">Compte actuel ou dernier administrateur actif : suppression bloquée.</p>}
                         </div>
                         <AdminDeleteButton kind={item.kind} id={item.id} confirmation={item.confirmation} disabled={item.disabled} />

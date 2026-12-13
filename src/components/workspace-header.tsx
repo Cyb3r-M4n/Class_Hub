@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, CalendarDays, ClipboardList, FileText, LayoutDashboard, LogOut, Megaphone, MessageCircle, ShieldCheck, Users } from "lucide-react";
+import { BookOpen, CalendarDays, ClipboardList, FileText, LayoutDashboard, LogOut, Megaphone, MessageCircle, MoreHorizontal, ShieldCheck, Users } from "lucide-react";
 import { signOutAction } from "@/features/auth/actions";
 import { ROLE_LABELS } from "@/lib/permissions";
 import type { AppRole, ClassHubUser } from "@/types/auth";
@@ -18,6 +18,14 @@ const links: { label: string; href: string; icon: typeof LayoutDashboard; roles?
   { label: "Administration", href: "/admin", roles: ["ADMIN"], icon: Users },
 ];
 
+const mobilePrimaryHrefs = ["/dashboard", "/courses", "/announcements", "/forum"];
+const mobilePrimaryLabels: Record<string, string> = {
+  "/dashboard": "Accueil",
+  "/courses": "Cours",
+  "/announcements": "Annonces",
+  "/forum": "Forum",
+};
+
 export async function WorkspaceHeader({ user, active }: { user: Pick<ClassHubUser, "id" | "displayName" | "role">; active?: string }) {
   const supabase = await createSupabaseServerClient();
   const { count, error } = await supabase
@@ -29,6 +37,10 @@ export async function WorkspaceHeader({ user, active }: { user: Pick<ClassHubUse
 
   const initials = user.displayName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
   const visibleLinks = links.filter((item) => !item.roles || item.roles.includes(user.role));
+  const mobilePrimaryLinks = visibleLinks.filter((item) => mobilePrimaryHrefs.includes(item.href));
+  const mobileMoreLinks = visibleLinks.filter((item) => !mobilePrimaryHrefs.includes(item.href));
+  const isSelected = (href: string) => active === href || (href !== "/dashboard" && active?.startsWith(`${href}/`));
+  const mobileMoreIsSelected = mobileMoreLinks.some(({ href }) => isSelected(href));
 
   return (
     <header className="workspace-header">
@@ -48,9 +60,44 @@ export async function WorkspaceHeader({ user, active }: { user: Pick<ClassHubUse
       </div>
       <nav className="workspace-nav" aria-label="Navigation principale">
         {visibleLinks.map(({ href, icon: Icon, label }) => {
-          const selected = active === href || (href !== "/dashboard" && active?.startsWith(`${href}/`));
+          const selected = isSelected(href);
           return <Link key={href} href={href} aria-current={selected ? "page" : undefined} className={`workspace-nav-link${selected ? " is-active" : ""}`}><Icon size={16} aria-hidden="true" /><span>{label}</span></Link>;
         })}
+      </nav>
+      <nav className="mobile-workspace-nav" aria-label="Navigation mobile">
+        {mobilePrimaryLinks.map(({ href, icon: Icon }) => {
+          const selected = isSelected(href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={selected ? "page" : undefined}
+              className="mobile-workspace-link"
+            >
+              <Icon size={18} aria-hidden="true" />
+              <span>{mobilePrimaryLabels[href]}</span>
+            </Link>
+          );
+        })}
+        {mobileMoreLinks.length > 0 && (
+          <details className={`mobile-nav-more${mobileMoreIsSelected ? " is-active" : ""}`}>
+            <summary aria-label="Plus de sections">
+              <MoreHorizontal size={18} aria-hidden="true" />
+              <span>Plus</span>
+            </summary>
+            <div className="mobile-nav-more-menu">
+              {mobileMoreLinks.map(({ href, icon: Icon, label }) => {
+                const selected = isSelected(href);
+                return (
+                  <Link key={href} href={href} aria-current={selected ? "page" : undefined}>
+                    <Icon size={17} aria-hidden="true" />
+                    <span>{label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </details>
+        )}
       </nav>
     </header>
   );

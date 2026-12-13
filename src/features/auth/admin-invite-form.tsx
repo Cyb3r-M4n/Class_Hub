@@ -28,7 +28,7 @@ export function AdminInviteForm() {
   return (
     <section className="mb-8 rounded-xl border border-[#e1e8f0] bg-white p-5 shadow-sm">
       <h2 className="text-xl font-bold text-[#142b4a]">Inviter un membre</h2>
-      <p className="mt-1 text-sm text-[#718198]">Le lien est lié à cette adresse, utilisable une fois et expire après 7 jours. Envoie-le uniquement à la personne invitée.</p>
+      <p className="mt-1 text-sm text-[#536175]">Le lien est lié à cette adresse, utilisable une fois et expire après 7 jours. Envoie-le uniquement à la personne invitée.</p>
       {state?.error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{inviteError(state.error)}</p>}
       <form action={formAction} className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
         <label className="min-w-0 flex-1 text-sm font-semibold text-[#314967]" htmlFor="invite-email">

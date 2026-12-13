@@ -9,9 +9,9 @@ export function CreatePromotionForm() {
   return (
     <section className="mb-6 rounded-2xl border border-[#e1e8f0] bg-white p-5 shadow-sm sm:p-6">
       <div className="mb-5">
-        <p className="text-[10px] font-bold uppercase tracking-[.14em] text-[#8793a1]">Organisation</p>
+        <p className="text-[10px] font-bold uppercase tracking-[.14em] text-[#536175]">Organisation</p>
         <h2 className="mt-1 text-xl font-bold tracking-tight text-[#142b4a]">Créer une promotion</h2>
-        <p className="mt-1 text-sm text-[#718198]">Les matières sont rattachées à une promotion.</p>
+        <p className="mt-1 text-sm text-[#536175]">Les matières sont rattachées à une promotion.</p>
       </div>
       {state?.error && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{promotionError(state.error)}</p>}
       {state?.created && <p role="status" className="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">La promotion a été ajoutée.</p>}

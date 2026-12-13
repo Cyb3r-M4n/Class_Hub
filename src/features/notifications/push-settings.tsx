@@ -156,7 +156,7 @@ export function PushNotificationSettings() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 id="push-settings-title" className="font-bold text-[#102844]">Notifications sur cet appareil</h2>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-[#6b788a]">
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-[#536175]">
             Recevez une alerte même lorsque ClassHub n’est pas ouvert. Vous pouvez retirer cette autorisation à tout moment.
           </p>
         </div>
@@ -169,7 +169,7 @@ export function PushNotificationSettings() {
             Activer les notifications
           </button>
         ) : status === "working" || status === "checking" ? (
-          <span className="text-sm text-[#6b788a]" role="status">Préparation…</span>
+          <span className="text-sm text-[#536175]" role="status">Préparation…</span>
         ) : null}
       </div>
       {status === "unconfigured" && (
@@ -178,13 +178,13 @@ export function PushNotificationSettings() {
         </p>
       )}
       {status === "unsupported" && (
-        <p className="mt-3 text-sm text-[#6b788a]">Ce navigateur ne prend pas en charge les notifications push.</p>
+        <p className="mt-3 text-sm text-[#536175]">Ce navigateur ne prend pas en charge les notifications push.</p>
       )}
       {status === "denied" && (
         <p className="mt-3 text-sm text-amber-800">L’autorisation est bloquée dans les réglages du navigateur. Les notifications internes restent disponibles.</p>
       )}
       {feedback && <p className="mt-3 text-sm text-[#536175]" role="status">{feedback}</p>}
-      <p className="mt-3 text-xs leading-5 text-[#84909b]">
+      <p className="mt-3 text-xs leading-5 text-[#536175]">
         Sur iPhone/iPad, ajoutez d’abord ClassHub à l’écran d’accueil et utilisez iOS 16.4 ou une version ultérieure.
       </p>
     </section>
