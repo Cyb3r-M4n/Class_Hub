@@ -4,7 +4,7 @@ import { WorkspaceHeader } from "@/components/workspace-header";
 import { TimetableUploadForm } from "@/features/timetable/timetable-upload-form";
 import { requireClassHubUser } from "@/lib/auth/current-user";
 import { canAccessRole } from "@/lib/permissions";
-import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -21,8 +21,7 @@ export default async function TimetablePage() {
 
   let imageUrl: string | null = null;
   if (timetable) {
-    const admin = createSupabaseAdminClient();
-    const { data, error: signedUrlError } = await admin.storage
+    const { data, error: signedUrlError } = await supabase.storage
       .from("timetables")
       .createSignedUrl(timetable.image_path, 60 * 60 * 24);
     if (signedUrlError) throw new Error(`Impossible de préparer l’image de l’emploi du temps : ${signedUrlError.message}`);

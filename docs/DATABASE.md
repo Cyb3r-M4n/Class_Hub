@@ -10,7 +10,9 @@ PostgreSQL, UUID comme clés primaires, `created_at`/`updated_at` en UTC, clés 
 
 La migration `202611230003_access_and_moderation_fixes.sql` durcit les règles de confidentialité et de modération, amorce les catégories du forum et ajoute les politiques Storage pour les buckets `documents` et `quarantine`.
 
-La migration `202612130002_timetable.sql` crée l’emplacement unique de l’emploi du temps et son bucket Storage privé. La lecture de la ligne est limitée aux utilisateurs authentifiés; l’application contrôle les rôles autorisés à remplacer l’image côté serveur et utilise la clé de service uniquement pour le stockage et la mise à jour.
+La migration `202612130002_timetable.sql` crée l’emplacement unique de l’emploi du temps et son bucket Storage privé. La lecture de la ligne est limitée aux utilisateurs authentifiés; l’application contrôle les rôles autorisés à remplacer l’image côté serveur.
+
+La migration `202612140001_timetable_authenticated_image_read.sql` autorise les utilisateurs connectés à demander une URL signée pour cette image dans le bucket privé; elle ne donne aucun droit d’écriture Storage.
 
 Les tables métier portent une portée de promotion si nécessaire. Les références de préoccupations sont non séquentielles et ne confèrent jamais une autorisation. Les mises à jour de préoccupation gardent l’auteur, l’horodatage et l’historique de statut. Les journaux n’enregistrent pas de secrets ni le texte sensible complet.
 

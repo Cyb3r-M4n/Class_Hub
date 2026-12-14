@@ -17,6 +17,7 @@ Dernière mise à jour : 13 décembre 2026.
 
 La migration `202611230003_access_and_moderation_fixes.sql` corrige les politiques concernées et doit être appliquée après les migrations 001 et 002 sur chaque projet Supabase.
 La migration `202612130002_timetable.sql` crée la table de l’emploi du temps et son bucket privé; elle doit être appliquée avant d’utiliser `/timetable`.
+La migration `202612140001_timetable_authenticated_image_read.sql` permet à la session authentifiée d’obtenir une URL signée pour l’image publiée.
 
 Les notifications push nécessitent aussi `202612120001_notifications_and_push.sql`. Si cette migration a été appliquée avec les anciennes contraintes de clés, appliquer ensuite `202612130001_fix_push_subscription_key_constraints.sql`.
 
