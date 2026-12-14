@@ -10,7 +10,7 @@ Dernière mise à jour : 13 décembre 2026.
 - Projets : soumission, liste des projets approuvés ou propres, modération administrateur/modérateur.
 - Événements : création par administrateur, enseignant ou délégué, liste des événements futurs.
 - Forum : catégories initiales, recherche, sujets, réponses et signalements.
-- Notifications : cloche et compteur de non-lus, centre de notifications, alertes push configurables pour annonces, réponses au forum et décisions de modération.
+- Notifications : cloche et compteur de non-lus, centre qui masque les notifications lues, alertes push configurables pour annonces, réponses au forum et décisions de modération.
 - Bibliothèque : matières, soumission de ZIP en attente, décision d’administration et téléchargement signé des documents validés.
 - Emploi du temps : image unique hebdomadaire JPG/PNG en paysage, consultable et agrandissable par les utilisateurs connectés; publication réservée à l’admin, au délégué et aux modérateurs.
 - Administration : profils/rôles/statuts, ressources, signalements, projets et journaux d’audit.

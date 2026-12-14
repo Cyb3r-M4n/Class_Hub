@@ -62,6 +62,7 @@ export default async function NotificationsPage({
       .from("notifications")
       .select("id, type, titre, contenu, lu, href, created_at")
       .eq("user_id", user.id)
+      .eq("lu", false)
       .order("created_at", { ascending: false })
       .limit(50),
     supabase
@@ -84,7 +85,7 @@ export default async function NotificationsPage({
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="dashboard-section-kicker">Votre espace</p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#102844]">Notifications</h1>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#102844]">Notifications non lues</h1>
             <p className="mt-2 text-sm text-[#536175]">
               {unreadCount === null
                 ? "Nombre de notifications indisponible."
@@ -122,15 +123,15 @@ export default async function NotificationsPage({
                 <form action={openNotificationAction.bind(null, notification.id)}>
                   <button
                     type="submit"
-                    className={`flex w-full items-start gap-4 rounded-2xl border p-5 text-left transition hover:border-[#cbd7df] hover:shadow-sm ${notification.lu ? "border-[#e4e8ed] bg-white" : "border-[#d7e1ed] bg-[#f7fafc]"}`}
+                    className="flex w-full items-start gap-4 rounded-2xl border border-[#d7e1ed] bg-[#f7fafc] p-5 text-left transition hover:border-[#cbd7df] hover:shadow-sm"
                   >
-                    <span className={`mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-xl ${notification.lu ? "bg-[#f0f3f5] text-[#536175]" : "bg-[#fff0eb] text-[#ad523c]"}`}>
+                    <span className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#fff0eb] text-[#ad523c]">
                       <Bell size={18} aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-2">
                         <strong className="text-sm font-bold text-[#17283f]">{notification.titre}</strong>
-                        {!notification.lu && <span className="h-2 w-2 rounded-full bg-[#ef765d]" aria-label="Non lue" />}
+                        <span className="h-2 w-2 rounded-full bg-[#ef765d]" aria-label="Non lue" />
                       </span>
                       <span className="mt-1 block text-sm leading-6 text-[#536175]">{notification.contenu}</span>
                       <span className="mt-2 block text-xs text-[#536175]">
@@ -145,8 +146,8 @@ export default async function NotificationsPage({
         ) : (
           <div className="rounded-2xl border border-dashed border-[#d7e1ed] bg-white p-10 text-center">
             <Bell className="mx-auto text-[#718096]" size={28} aria-hidden="true" />
-            <h2 className="mt-3 font-semibold text-[#314967]">Aucune notification pour le moment</h2>
-            <p className="mt-1 text-sm text-[#536175]">Les annonces et les activités qui vous concernent apparaîtront ici.</p>
+            <h2 className="mt-3 font-semibold text-[#314967]">Aucune notification non lue</h2>
+            <p className="mt-1 text-sm text-[#536175]">Les notifications disparaissent de cette liste dès qu’elles sont consultées.</p>
           </div>
         )}
       </section>
