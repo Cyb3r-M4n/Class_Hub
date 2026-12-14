@@ -13,6 +13,7 @@ const links: { label: string; href: string; icon: typeof LayoutDashboard; roles?
   { label: "Demandes", href: "/concerns", icon: ClipboardList },
   { label: "Forum", href: "/forum", icon: MessageCircle },
   { label: "Événements", href: "/events", icon: CalendarDays },
+  { label: "Emploi du temps", href: "/timetable", icon: CalendarDays },
   { label: "Projets", href: "/projects", icon: FileText },
   { label: "Modération", href: "/admin/moderation", roles: ["MODERATOR", "ADMIN"], icon: ShieldCheck },
   { label: "Administration", href: "/admin", roles: ["ADMIN"], icon: Users },

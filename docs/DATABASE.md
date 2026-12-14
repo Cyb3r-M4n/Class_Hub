@@ -6,9 +6,11 @@ PostgreSQL, UUID comme clés primaires, `created_at`/`updated_at` en UTC, clés 
 
 ## Modèle cible
 
-`profiles`, `user_roles` (enum `app_role`), `registration_invites`, `audit_logs`, puis `promotions`, `subjects`, `documents`, `announcements`, `concerns`, `concern_updates`, `projects`, `project_members`, `events`, `event_registrations`, `forum_categories`, `forum_topics`, `forum_replies`, `notifications` et `reports` dans les phases métier. La migration `202612090001_admin_subject_creation.sql` autorise uniquement les administrateurs à créer des promotions et matières via RLS. La migration `202612090002_service_role_table_privileges.sql` accorde les privilèges SQL nécessaires au client serveur d’administration; RLS demeure activée et le rôle serveur la contourne uniquement côté serveur.
+`profiles`, `user_roles` (enum `app_role`), `registration_invites`, `audit_logs`, puis `promotions`, `subjects`, `documents`, `announcements`, `concerns`, `concern_updates`, `projects`, `project_members`, `events`, `event_registrations`, `forum_categories`, `forum_topics`, `forum_replies`, `notifications`, `reports` et `timetable`. La migration `202612090001_admin_subject_creation.sql` autorise uniquement les administrateurs à créer des promotions et matières via RLS. La migration `202612090002_service_role_table_privileges.sql` accorde les privilèges SQL nécessaires au client serveur d’administration; RLS demeure activée et le rôle serveur la contourne uniquement côté serveur.
 
 La migration `202611230003_access_and_moderation_fixes.sql` durcit les règles de confidentialité et de modération, amorce les catégories du forum et ajoute les politiques Storage pour les buckets `documents` et `quarantine`.
+
+La migration `202612130002_timetable.sql` crée l’emplacement unique de l’emploi du temps et son bucket Storage privé. La lecture de la ligne est limitée aux utilisateurs authentifiés; l’application contrôle les rôles autorisés à remplacer l’image côté serveur et utilise la clé de service uniquement pour le stockage et la mise à jour.
 
 Les tables métier portent une portée de promotion si nécessaire. Les références de préoccupations sont non séquentielles et ne confèrent jamais une autorisation. Les mises à jour de préoccupation gardent l’auteur, l’horodatage et l’historique de statut. Les journaux n’enregistrent pas de secrets ni le texte sensible complet.
 

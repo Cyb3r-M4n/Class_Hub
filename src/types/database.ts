@@ -47,6 +47,11 @@ export interface Database {
         Insert: { id?: string; user_id: string; endpoint: string; p256dh: string; auth: string; created_at?: string; updated_at?: string };
         Update: { user_id?: string; endpoint?: string; p256dh?: string; auth?: string; updated_at?: string };
       };
+      timetable: {
+        Row: { id: number; image_path: string; updated_by: string; updated_at: string };
+        Insert: { id?: number; image_path: string; updated_by: string; updated_at?: string };
+        Update: { id?: number; image_path?: string; updated_by?: string; updated_at?: string };
+      };
     };
   };
 }

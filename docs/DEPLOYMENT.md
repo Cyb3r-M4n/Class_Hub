@@ -11,7 +11,7 @@ Le script `build` utilise le bundler Webpack pris en charge par Next.js. Dans l�
 1. Séparer les projets/variables développement et production.
 2. Configurer les secrets dans l’hébergeur, jamais dans Git.
 3. Appliquer les migrations versionnées après sauvegarde et revue.
-4. Créer les buckets privés `documents`, `quarantine` et `images` avant la migration 003; fixer la taille maximale des deux premiers à 10 MiB. La migration 003 installe leurs politiques d’objets.
+4. Créer les buckets privés `documents`, `quarantine` et `images` avant la migration 003; fixer la taille maximale des deux premiers à 10 MiB. La migration 003 installe leurs politiques d’objets. La migration `202612130002_timetable.sql` crée le bucket privé `timetables` (15 MiB maximum) automatiquement.
 5. Configurer les URLs Auth, redirections et domaines; ajouter les variables Supabase dans les environnements Vercel Preview et Production.
    Les invitations privées et la page d’administration utilisent la clé serveur Supabase uniquement côté serveur. L’intégration Vercel actuelle la fournit sous `SUPABASE_SECRET_KEY`; le code accepte aussi `SUPABASE_SERVICE_ROLE_KEY` pour compatibilité avec les anciennes clés. Vérifier que les clés Supabase publiques et serveur pointent vers le même projet. Ne jamais exposer la clé serveur au navigateur. Après tout changement de variables sur Vercel, redéployer pour les appliquer aux fonctions serveur.
 6. Pour activer les notifications push, générer des clés avec `npm.cmd exec -- web-push generate-vapid-keys` depuis PowerShell; configurer `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (serveur uniquement) et `VAPID_SUBJECT`, puis reconstruire l’application. Ne jamais exposer la clé privée.

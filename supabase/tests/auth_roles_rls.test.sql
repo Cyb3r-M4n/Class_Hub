@@ -1,6 +1,6 @@
 begin;
 
-select plan(21);
+select plan(25);
 
 insert into public.promotions (id, nom, code, niveau)
 values ('30000000-0000-4000-8000-000000000001', 'Test Promotion', 'TESTPROMO', 'L1');
@@ -37,6 +37,12 @@ values
   ('20000000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'student-two@example.test', '', now(), '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', 'Student Two', 'registration_token_hash', repeat('2', 64)), now(), now()),
   ('20000000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'admin@example.test', '', now(), '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', 'Admin User', 'registration_token_hash', repeat('3', 64)), now(), now());
 
+select is(
+  (select public from storage.buckets where id = 'timetables'),
+  false,
+  'timetable images are stored in a private bucket'
+);
+
 update public.user_roles set role = 'ADMIN'
 where user_id = '20000000-0000-4000-8000-000000000003';
 
@@ -70,6 +76,12 @@ select set_config('request.jwt.claim.role', 'authenticated', true);
 
 select is((select count(*)::int from public.profiles), 1, 'student can read only their profile');
 select is((select count(*)::int from public.user_roles), 1, 'student can read only their role');
+select is((select count(*)::int from public.timetable), 0, 'authenticated students can read timetable metadata');
+select throws_ok(
+  $$ insert into public.timetable (id, image_path, updated_by) values (1, '20000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000002.jpg', '20000000-0000-4000-8000-000000000001') $$,
+  '42501', null,
+  'authenticated students cannot replace timetable metadata directly'
+);
 select throws_ok(
   $$ insert into public.user_roles (user_id, role) values ('20000000-0000-4000-8000-000000000001', 'ADMIN') $$,
   '42501', null,
@@ -121,6 +133,10 @@ select set_config('request.jwt.claim.role', 'service_role', true);
 select lives_ok(
   $$ select id from public.profiles $$,
   'server admin key has table grants in addition to bypassing RLS'
+);
+select lives_ok(
+  $$ insert into public.timetable (id, image_path, updated_by) values (1, '20000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000002.jpg', '20000000-0000-4000-8000-000000000003') $$,
+  'server admin key can save timetable metadata'
 );
 
 reset role;

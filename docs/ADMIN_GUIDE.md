@@ -19,6 +19,8 @@ Depuis **Administration → Utilisateurs**, un administrateur peut créer direct
 
 Depuis **Administration → Matières**, un administrateur peut ajouter une promotion, puis les matières associées en renseignant leur nom et leur code. Les étudiants et les autres rôles ne disposent pas des droits d’écriture correspondants; ces règles sont aussi appliquées dans Supabase RLS.
 
+Depuis **Emploi du temps**, l’administrateur, le délégué ou un modérateur peut publier l’image JPG/PNG de la semaine. Chaque publication remplace la précédente; les autres utilisateurs connectés peuvent la consulter et l’ouvrir pour zoomer. L’image doit être en paysage, proche du format A4, et ne pas dépasser 15 Mo.
+
 La suppression d’un compte retire aussi ses données liées et ses fichiers Storage. L’administrateur connecté et le dernier administrateur actif sont protégés. La fonctionnalité requiert la clé serveur Supabase (`SUPABASE_SECRET_KEY`, ou l’ancienne `SUPABASE_SERVICE_ROLE_KEY`) dans l’environnement serveur local et dans Vercel; ne jamais exposer cette clé au client.
 
 - Créer le premier administrateur via une procédure d’amorçage serveur documentée, non exposée dans l’inscription publique; retirer ensuite toute clé temporaire.

@@ -9,6 +9,7 @@ Un administrateur doit d’abord créer un lien d’invitation privé, lié à t
 - Dans la bibliothèque, recherchez par matière, niveau, semestre, chapitre ou type.
 - Les documents pédagogiques doivent être soumis en ZIP conforme, inférieur ou égal à 10 Mo; ne fournissez pas d’archive chiffrée et ne joignez pas d’exécutable.
 - Une archive demeure indisponible tant que son inspection n’a pas été terminée.
+- Consulte **Emploi du temps** pour voir la dernière image hebdomadaire publiée; ouvre-la dans un nouvel onglet pour zoomer.
 - Les préoccupations sont visibles par leur auteur et les responsables explicitement autorisés.
 - Ne publiez pas d’informations personnelles ou de secrets dans le forum ou les projets; utilisez le signalement pour demander une modération.
 
