@@ -8,6 +8,7 @@
 - Tests de parcours navigateur pour connexion, bibliothèque, préoccupations, forum, projets et administration à mesure de leur livraison.
 - Tests d’upload sur archives valides, trop volumineuses, mal nommées, corrompues, chiffrées, traversées, imbriquées et dépassements de décompression.
 - Tester les images d’emploi du temps : JPG/PNG A4 paysage acceptées, image usurpée ou portrait refusée, et remplacement hebdomadaire visible pour les utilisateurs connectés; seuls Admin, Délégué et Modérateur peuvent publier.
+- Tester les notifications : l’ouverture d’une notification la marque comme lue et la retire du centre; « Tout marquer comme lu » retire toutes les notifications affichées et remet le compteur à zéro.
 
 ## Vérification multi-navigateurs
 

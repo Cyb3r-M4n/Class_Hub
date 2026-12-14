@@ -2,7 +2,7 @@
 
 Plateforme académique et collaborative pour centraliser les ressources, les annonces, l'entraide et la vie de promotion.
 
-> **Statut :** Parcours principaux implémentés (authentification, bibliothèque, annonces, préoccupations, projets, événements, forum et administration). Une configuration Supabase reste nécessaire avant utilisation; voir les limites de sécurité et les étapes de déploiement.
+> **Statut :** Parcours principaux implémentés : authentification, bibliothèque, annonces, préoccupations, projets, événements, forum, emploi du temps, notifications et administration. Une configuration Supabase et l’application des migrations restent nécessaires avant utilisation; voir les limites de sécurité et les étapes de déploiement.
 
 ## Slogan
 
@@ -29,10 +29,11 @@ npm ci
 cp .env.example .env.local
 # Éditer .env.local avec vos clés Supabase
 
-# Créer les buckets privés dans Supabase avant d'appliquer les migrations :
+# Créer les buckets privés suivants dans Supabase avant d'appliquer les migrations :
 # - documents (privé, taille maximale 10 MiB)
 # - quarantine (privé, taille maximale 10 MiB)
 # - images (privé)
+# Le bucket timetables (privé, 15 MiB maximum) est créé par sa migration.
 
 # Appliquer les migrations dans l'ordre (via Supabase CLI ou SQL Editor) :
 # 1. supabase/migrations/202611230001_auth_profiles_roles.sql
@@ -47,6 +48,8 @@ cp .env.example .env.local
 # 10. supabase/migrations/202612110002_forum_solution_transaction.sql
 # 11. supabase/migrations/202612120001_notifications_and_push.sql
 # 12. supabase/migrations/202612130001_fix_push_subscription_key_constraints.sql
+# 13. supabase/migrations/202612130002_timetable.sql
+# 14. supabase/migrations/202612140001_timetable_authenticated_image_read.sql
 
 # Amorcer le premier administrateur
 # (voir docs/ADMIN_GUIDE.md)
@@ -79,13 +82,23 @@ La PWA ouvre le site en plein écran, mais nécessite une connexion Internet : l
 
 La compilation cible les deux versions les plus récentes de Chrome (ordinateur et Android), Edge, Firefox, Safari et Safari sur iOS. Les API optionnelles sont utilisées avec détection ou message de repli; les fonctions principales restent utilisables si un navigateur ne propose pas les badges d’icône, le presse-papiers ou les notifications push.
 
-Les notifications internes sont accessibles depuis la cloche du menu et affichent le nombre de messages non lus. Pour activer les alertes push, appliquez aussi la migration `supabase/migrations/202612120001_notifications_and_push.sql`, installez les variables VAPID dans l’environnement de déploiement, puis reconstruisez l’application :
+## Notifications
+
+La cloche du menu affiche le nombre de notifications non lues. Le centre de notifications ne garde visibles que les notifications non lues : ouvrir une notification la marque comme lue et la retire de la liste. « Tout marquer comme lu » les retire également toutes. Les notifications push sont fermées lorsqu’on les ouvre.
+
+Pour activer les alertes push, appliquez aussi la migration `supabase/migrations/202612120001_notifications_and_push.sql`, installez les variables VAPID dans l’environnement de déploiement, puis reconstruisez l’application :
 
 ```sh
 npm.cmd exec -- web-push generate-vapid-keys
 ```
 
 Copiez la clé publique dans `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, la clé privée dans `VAPID_PRIVATE_KEY` (serveur uniquement) et définissez `VAPID_SUBJECT` avec une adresse de contact valide. Les notifications push sont envoyées pour les annonces, les réponses au forum, les décisions sur les documents et l’approbation des projets. L’utilisateur doit donner son accord sur chaque appareil ; sur iPhone/iPad, ClassHub doit être ajouté à l’écran d’accueil (iOS 16.4 ou plus récent).
+
+## Emploi du temps
+
+La rubrique **Emploi du temps** affiche l’image hebdomadaire publiée. Tous les utilisateurs connectés peuvent la consulter et l’ouvrir pour zoomer; seuls les administrateurs, délégués et modérateurs peuvent publier ou remplacer l’image. L’import accepte les images JPG ou PNG en paysage proche du format A4, jusqu’à 15 MiB.
+
+Appliquez les migrations `202612130002_timetable.sql` et `202612140001_timetable_authenticated_image_read.sql` dans le projet Supabase utilisé par le déploiement. La première crée la table et le bucket privé; la seconde autorise les utilisateurs connectés à obtenir l’URL signée de consultation, sans droit d’écriture.
 
 ## Structure du projet
 
@@ -100,13 +113,17 @@ src/
 │   ├── projects/        # Projets étudiants
 │   ├── events/          # Événements
 │   ├── forum/           # Forum d'entraide
+│   ├── notifications/   # Centre des notifications
+│   ├── timetable/       # Emploi du temps
 │   ├── admin/           # Panneau d'administration
 │   └── layout.tsx       # Layout racine
 ├── components/          # Composants UI (shadcn/ui)
 ├── features/            # Logique métier par module
 │   ├── auth/            # Authentification
 │   ├── courses/         # Actions documents
-│   └── announcements/   # Actions annonces
+│   ├── announcements/   # Actions annonces
+│   ├── notifications/   # Push et actions de lecture
+│   └── timetable/       # Validation et publication d'images
 ├── lib/
 │   ├── supabase/        # Clients Supabase (serveur)
 │   ├── auth/            # Session et identité
@@ -166,6 +183,7 @@ Toute la documentation se trouve dans le dossier `docs/` :
 - `SPECIFICATIONS.md` — Spécifications fonctionnelles
 - `ARCHITECTURE.md` — Architecture technique
 - `DATABASE.md` — Schéma de base de données
+- `ROLES_AND_ACCESS.md` — Rôles et autorisations
 - `SECURITY.md` — Modèle de menace et contrôles
 - `FILE_UPLOAD_POLICY.md` — Politique de téléversement ZIP
 - `IMPLEMENTATION_STATUS.md` — État actuel, vérifications et limites résiduelles
